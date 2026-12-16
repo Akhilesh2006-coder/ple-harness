@@ -23,6 +23,7 @@ import asyncio
 import json
 import os
 import re
+import shlex
 
 import openai
 import taskbridge
@@ -54,6 +55,8 @@ CUT_KEEP = 1000  # characters a tool result keeps once the context is full
 # times in a row an empty or cut-off reply gets a "continue" before the run
 # stops
 MAX_NUDGES = 3
+# times the harness sends the model back for missing deliverables
+MAX_CHECKS = 3
 # lower it for a small context window
 MAX_OUTPUT_TOKENS = int(os.environ.get("MAX_OUTPUT_TOKENS", "32000"))
 # Claude caches a prompt prefix only when marked with cache_control. Each call
@@ -279,6 +282,25 @@ async def shorten(session, messages):
   return True
 
 
+DELIVERABLE_RE = re.compile(
+    r"/[\w./-]+\.(?:zip|xlsx|docx|pdf|csv|ifc|dxf|md|json|txt)\b"
+)
+
+
+async def missing_deliverables(session):
+  """Returns paths named in the instruction that are absent or empty."""
+  wanted = sorted({m.group(0) for m in DELIVERABLE_RE.finditer(session.instruction)})
+  gone = []
+  for path in wanted:
+    try:
+      got = await session.exec(f"test -s {shlex.quote(path)} && echo OK || echo NO")
+    except Exception:
+      continue
+    if "NO" in got.get("output", ""):
+      gone.append(path)
+  return gone
+
+
 async def solve(session):
   """Runs the minimal tool-calling loop on `session` until completion.
 
@@ -293,6 +315,7 @@ async def solve(session):
       {"role": "user", "content": session.instruction},
   ]
   # head: the start of an answer cut off at the output limit
+  checks = 0
   nudges, head, waits = 0, "", iter(RETRY_WAITS)
   while True:
     left = session.time_left()  # None when the task has no time limit
@@ -340,6 +363,19 @@ async def solve(session):
     turn = message.model_dump(exclude_none=True)
     if wrap_up or not message.tool_calls:
       if wrap_up or (message.content and not cut) or nudges == MAX_NUDGES:
+        if not wrap_up and checks < MAX_CHECKS:
+          gone = await missing_deliverables(session)
+          if gone:
+            checks += 1
+            await session.log(f"deliverable check: missing {gone}")
+            messages.append(turn)
+            messages.append({
+                "role": "user",
+                "content": ("These required deliverables are missing or empty: "
+                            + ", ".join(gone) + ". Create each one at exactly"
+                            " that path, then reply with your summary."),
+            })
+            continue
         return session.final_message
       nudges, head = nudges + 1, text
       if message.content:  # cut off at the output limit

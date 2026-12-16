@@ -1,29 +1,30 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-14T06:05:26Z",
+  "created": "2026-12-16T06:34:11Z",
   "harness": {
     "name": "minimal",
     "model_api": "gemini/gemini-3.8-flash",
-    "tree": "01cfdc5e164386ddbe9ad6906799d592d6e46dd8dad7fa414f691ae46e33c804",
+    "tree": "6a0b1cdd59c943fb49f200d32fc9339fe69ef89153ad73c9f6fa14393106aef8",
     "files": {
       ".gitignore": "100644 fda3ba9bfb473fac576abce66431240652b74131",
+      "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
       "README.md": "100644 16c622341f5fc78a465dc8027803355fee4c27fd",
       "requirements.txt": "100644 13ba6dbe5a230d71da63dd42ee49e86f580056dc",
-      "serve.py": "100644 6ff3a26363ece6ed6d7a8ed1b3f2113440e27263",
-      "submission.yaml": "100644 69b62ff8aff0e3f89fffccbc04ede0c5afd44200",
+      "serve.py": "100644 d0b2ee09577aeadf70e3e2b32a81314c084adccc",
+      "submission.yaml": "100644 423b7495b87362e0ad18b2b19cf56fc8b471ea19",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "e2429aa985562edccf279a4f81b5bb0d53c184dd",
+    "commit": "380fe00910d487d053cf0ff1b19dfc8517b44b57",
     "dirty": false
   },
   "tasks": {
     "wind-diaphragm-shear": {
-      "run": "minimal-20261214-055402",
-      "trial": "wind-diaphragm-shear__CDYZyt2",
-      "ended": "harness: NonZeroAgentExitCodeError",
+      "run": "minimal-20261216-061348",
+      "trial": "wind-diaphragm-shear__2ftG8eG",
+      "ended": "ok",
       "reward": 0.0,
-      "tree": "01cfdc5e164386ddbe9ad6906799d592d6e46dd8dad7fa414f691ae46e33c804",
+      "tree": "6a0b1cdd59c943fb49f200d32fc9339fe69ef89153ad73c9f6fa14393106aef8",
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {},
       "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
