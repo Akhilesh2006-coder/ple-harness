@@ -36,7 +36,7 @@ MAX_EFFORT_MODELS = ("claude", "glm", "gpt-6", "deepseek-v4")
 EFFORT = os.environ.get("REASONING_EFFORT") or (
     "max" if any(m in MODEL.lower() for m in MAX_EFFORT_MODELS) else "high"
 )
-WRAP_UP_SEC = 240  # ask for the summary this long before the time limit
+WRAP_UP_SEC = 20400
 WRAP_UP = {
     "role": "user",
     "content": "Time is almost up. Stop and reply with your summary.",
