@@ -36,7 +36,9 @@ MAX_EFFORT_MODELS = ("claude", "glm", "gpt-6", "deepseek-v4")
 EFFORT = os.environ.get("REASONING_EFFORT") or (
     "max" if any(m in MODEL.lower() for m in MAX_EFFORT_MODELS) else "high"
 )
-WRAP_UP_SEC = 20400
+WRAP_UP_SEC = 240
+# seconds of work each task gets, whatever its own time limit is
+WORK_BUDGET_SEC = 1200
 WRAP_UP = {
     "role": "user",
     "content": "Time is almost up. Stop and reply with your summary.",
@@ -316,10 +318,13 @@ async def solve(session):
   ]
   # head: the start of an answer cut off at the output limit
   checks = 0
+  start_left = session.time_left()
+  wrap_at = (max(WRAP_UP_SEC, start_left - WORK_BUDGET_SEC)
+             if start_left is not None else WRAP_UP_SEC)
   nudges, head, waits = 0, "", iter(RETRY_WAITS)
   while True:
     left = session.time_left()  # None when the task has no time limit
-    wrap_up = left is not None and left < WRAP_UP_SEC
+    wrap_up = left is not None and left < wrap_at
     if wrap_up and messages[-1:] != [WRAP_UP]:  # asked once, also on a retry
       messages.append(dict(WRAP_UP))
     try:  # a call still running when the wrap-up starts is stopped
@@ -332,7 +337,7 @@ async def solve(session):
               reasoning_effort=EFFORT,
               max_completion_tokens=MAX_OUTPUT_TOKENS,
           ),
-          None if left is None or wrap_up else left - WRAP_UP_SEC,
+          None if left is None or wrap_up else left - wrap_at,
       )
     except asyncio.TimeoutError:
       continue
