@@ -365,15 +365,20 @@ async def solve(session):
       if wrap_up or (message.content and not cut) or nudges == MAX_NUDGES:
         if not wrap_up and checks < MAX_CHECKS:
           gone = await missing_deliverables(session)
-          if gone:
+          if gone or checks == 0:
             checks += 1
             await session.log(f"deliverable check: missing {gone}")
             messages.append(turn)
             messages.append({
                 "role": "user",
-                "content": ("These required deliverables are missing or empty: "
-                            + ", ".join(gone) + ". Create each one at exactly"
-                            " that path, then reply with your summary."),
+                "content": (
+                    ("These required deliverables are missing or empty: "
+                     + ", ".join(gone) + ". ") if gone else ""
+                ) + ("Before you finish: re-read the task statement and list"
+                     " every deliverable file it requires, with its exact full"
+                     " path. Run ls -la on each one to confirm it exists and is"
+                     " not empty. Create anything missing at exactly the path"
+                     " the task names. Only then reply with your summary."),
             })
             continue
         return session.final_message
