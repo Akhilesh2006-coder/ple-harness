@@ -78,7 +78,7 @@ SYSTEM = """You are an expert engineer working on a task in a Linux container wi
 act inside it, and bash starts in {workdir}. Read the task and the files it points to before you start. Compute with \
 code, not by hand. Write each deliverable exactly where and in the format the task asks, then open it again to check \
 it. When you are done, reply without calling a tool: a short summary of each deliverable, where it is, and the key \
-results."""
+results. Satisfy every hard safety and code constraint with margin before you optimise anything; a design that breaks one safety limit scores worse than a conservative one. Produce a first complete version of every required deliverable early, at the exact path the task names, and improve it afterwards; never leave a deliverable unwritten while you refine your analysis."""
 
 
 def tool(name, description, **params):
