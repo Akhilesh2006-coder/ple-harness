@@ -1,9 +1,8 @@
 name: minimal
-model_api: openai-compatible/openai/gpt-oss-120b
-model_base_url: https://router.huggingface.co/v1
+model_api: gemini/gemini-3.8-flash
 install: >-
   uv venv --python 3.12 /opt/harness/venv
   && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
 serve: /opt/harness/venv/bin/python {src}/serve.py
 env:
-  MAX_OUTPUT_TOKENS: "4000"
+  MAX_OUTPUT_TOKENS: "8000"
