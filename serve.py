@@ -38,7 +38,9 @@ EFFORT = os.environ.get("REASONING_EFFORT") or (
 )
 WRAP_UP_SEC = 240
 # seconds of work each task gets, whatever its own time limit is
-WORK_BUDGET_SEC = 1200
+# forced-draft push once half the budget is spent; HALFWAY_PUSH=0 disables
+HALFWAY_PUSH = os.environ.get("HALFWAY_PUSH", "1") != "0"
+WORK_BUDGET_SEC = 600
 WRAP_UP = {
     "role": "user",
     "content": "Time is almost up. Stop and reply with your summary.",
@@ -318,6 +320,7 @@ async def solve(session):
   ]
   # head: the start of an answer cut off at the output limit
   checks = 0
+  pushed = False
   start_left = session.time_left()
   wrap_at = (max(WRAP_UP_SEC, start_left - WORK_BUDGET_SEC)
              if start_left is not None else WRAP_UP_SEC)
@@ -325,6 +328,19 @@ async def solve(session):
   while True:
     left = session.time_left()  # None when the task has no time limit
     wrap_up = left is not None and left < wrap_at
+    if (HALFWAY_PUSH and not pushed and not wrap_up
+        and start_left is not None and left is not None
+        and start_left - left > WORK_BUDGET_SEC // 2):
+      pushed = True
+      await session.log("halfway push: forcing a first draft")
+      messages.append({
+          "role": "user",
+          "content": ("Half your working time is gone. Stop exploring and"
+                      " stop refining your analysis. Write a complete first"
+                      " version of every required deliverable now, at the"
+                      " exact paths the task names, even if rough. Improve"
+                      " them with whatever time is left."),
+      })
     if wrap_up and messages[-1:] != [WRAP_UP]:  # asked once, also on a retry
       messages.append(dict(WRAP_UP))
     try:  # a call still running when the wrap-up starts is stopped
