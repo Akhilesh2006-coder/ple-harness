@@ -305,6 +305,24 @@ async def missing_deliverables(session):
   return gone
 
 
+async def ensure_summary(session):
+  """Never finishes silently: builds a summary when the model gave none."""
+  if session.final_message.strip():
+    return session.final_message
+  wanted = sorted({m.group(0)
+                   for m in DELIVERABLE_RE.finditer(session.instruction)})
+  lines = []
+  for path in wanted:
+    try:
+      got = await session.exec(f"ls -la {shlex.quote(path)} 2>&1 | head -2")
+      lines.append(got.get("output", "").strip())
+    except Exception:
+      pass
+  return ("## Run summary\n\nThe model returned no closing summary. Paths"
+          " named in the task and their state at the end of the run:\n\n"
+          + ("\n".join(lines) or "(none found)"))
+
+
 async def solve(session):
   """Runs the minimal tool-calling loop on `session` until completion.
 
@@ -416,7 +434,7 @@ async def solve(session):
                           " you made."),
           })
           continue
-        return session.final_message
+        return await ensure_summary(session)
       nudges, head = nudges + 1, text
       if message.content:  # cut off at the output limit
         messages.append(turn)
