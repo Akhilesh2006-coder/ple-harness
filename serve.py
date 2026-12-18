@@ -320,6 +320,7 @@ async def solve(session):
   ]
   # head: the start of an answer cut off at the output limit
   checks = 0
+  summaries = 0
   pushed = False
   start_left = session.time_left()
   wrap_at = (max(WRAP_UP_SEC, start_left - WORK_BUDGET_SEC)
@@ -402,6 +403,19 @@ async def solve(session):
                      " the task names. Only then reply with your summary."),
             })
             continue
+        if not wrap_up and not session.final_message and summaries < 2:
+          summaries += 1
+          await session.log("summary push: final_message was empty")
+          messages.append(turn)
+          messages.append({
+              "role": "user",
+              "content": ("Write your final summary now as plain text with no"
+                          " tool calls: what you produced, the exact path of"
+                          " each deliverable, the key numbers and results, the"
+                          " codes or standards applied, and any assumptions"
+                          " you made."),
+          })
+          continue
         return session.final_message
       nudges, head = nudges + 1, text
       if message.content:  # cut off at the output limit
