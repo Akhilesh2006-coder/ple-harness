@@ -489,9 +489,10 @@ async def solve(session):
           {"role": "tool", "tool_call_id": call["id"], "content": content}
       )
     if left is not None:
-      messages[-1][
-          "content"
-      ] += f"\n[{int(session.time_left() // 60)} minutes left]"
+      _eff = max(0, int((session.time_left() - wrap_at) // 60))
+      messages[-1]["content"] += (
+          f"\n[{_eff} minutes of working time left before you must"
+          " stop and summarise]")
     if looping:
       looping = False
       await session.log("loop guard: repeated call, breaking out")
