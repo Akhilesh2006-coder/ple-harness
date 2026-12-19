@@ -36,6 +36,26 @@ MAX_EFFORT_MODELS = ("claude", "glm", "gpt-6", "deepseek-v4")
 EFFORT = os.environ.get("REASONING_EFFORT") or (
     "max" if any(m in MODEL.lower() for m in MAX_EFFORT_MODELS) else "high"
 )
+
+# --- effort sandwich: deep thinking only where it changes the outcome ---
+SANDWICH = os.environ.get("SANDWICH", "1") != "0"
+EFFORT_DEEP = os.environ.get("REASONING_EFFORT_DEEP", "high")
+AUDIT = (
+    "Before you finish, audit your work against the task. List every hard"
+    " safety, code and dimensional constraint the task states. For each one,"
+    " give the computed value, the limit, and pass or fail. If any fails, fix"
+    " the deliverable now - a design that breaks one hard constraint scores"
+    " worse than a conservative one. Then confirm every required file exists"
+    " at the exact path the task names. Then finish with your full summary:"
+    " every deliverable, where it is, and the key results and values.")
+
+# --- loop guard: stop the agent burning budget on a repeating call ---
+LOOP_GUARD = os.environ.get("LOOP_GUARD", "1") != "0"
+LOOP_WINDOW, LOOP_REPEATS = 8, 3
+BREAK_OUT = (
+    "You have now made the same tool call several times with the same result."
+    " Stop repeating it. State in one sentence why it is failing, then either"
+    " try a different approach or move on to the next deliverable.")
 WRAP_UP_SEC = 240
 # seconds of work each task gets, whatever its own time limit is
 # forced-draft push once half the budget is spent; HALFWAY_PUSH=0 disables
@@ -344,9 +364,13 @@ async def solve(session):
   wrap_at = (max(WRAP_UP_SEC, start_left - WORK_BUDGET_SEC)
              if start_left is not None else WRAP_UP_SEC)
   nudges, head, waits = 0, "", iter(RETRY_WAITS)
+  turns, verifying, looping, recent = 0, False, False, []
   while True:
     left = session.time_left()  # None when the task has no time limit
     wrap_up = left is not None and left < wrap_at
+    effort_now = (EFFORT_DEEP if SANDWICH and (turns == 0 or verifying)
+                  else EFFORT)
+    verifying = False
     if (HALFWAY_PUSH and not pushed and not wrap_up
         and start_left is not None and left is not None
         and start_left - left > WORK_BUDGET_SEC // 2):
@@ -369,7 +393,7 @@ async def solve(session):
               messages=marked(messages),
               tools=TOOLS,
               tool_choice="none" if wrap_up else "auto",
-              reasoning_effort=EFFORT,
+              reasoning_effort=effort_now,
               max_completion_tokens=MAX_OUTPUT_TOKENS,
           ),
           None if left is None or wrap_up else left - wrap_at,
@@ -380,7 +404,7 @@ async def solve(session):
       if await recover(session, messages, exc, waits, WRAP_UP_SEC):
         continue
       raise
-    waits = iter(RETRY_WAITS)
+    waits, turns = iter(RETRY_WAITS), turns + 1
     if reply.usage:
       details = getattr(reply.usage, "prompt_tokens_details", None)
       await session.usage(
@@ -406,7 +430,8 @@ async def solve(session):
         if not wrap_up and checks < MAX_CHECKS:
           gone = await missing_deliverables(session)
           if gone or checks == 0:
-            checks += 1
+            checks, verifying = checks + 1, True
+            messages.append({"role": "user", "content": AUDIT})
             await session.log(f"deliverable check: missing {gone}")
             messages.append(turn)
             messages.append({
@@ -450,6 +475,12 @@ async def solve(session):
     nudges, head = 0, ""
     messages.append(turn)
     for call in turn["tool_calls"]:
+      if LOOP_GUARD:
+        sig = call["function"]["name"] + call["function"]["arguments"][:200]
+        recent.append(sig)
+        del recent[:-LOOP_WINDOW]
+        if recent.count(sig) >= LOOP_REPEATS:
+          looping = True
       await session.log(
           f"{call['function']['name']} {call['function']['arguments'][:200]}"
       )
@@ -461,6 +492,10 @@ async def solve(session):
       messages[-1][
           "content"
       ] += f"\n[{int(session.time_left() // 60)} minutes left]"
+    if looping:
+      looping = False
+      await session.log("loop guard: repeated call, breaking out")
+      messages.append({"role": "user", "content": BREAK_OUT})
 
 
 if __name__ == "__main__":
