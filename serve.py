@@ -60,7 +60,7 @@ WRAP_UP_SEC = 240
 # seconds of work each task gets, whatever its own time limit is
 # forced-draft push once half the budget is spent; HALFWAY_PUSH=0 disables
 HALFWAY_PUSH = os.environ.get("HALFWAY_PUSH", "1") != "0"
-WORK_BUDGET_SEC = 600
+WORK_BUDGET_SEC = int(os.environ.get("WORK_BUDGET_SEC", "600"))
 WRAP_UP = {
     "role": "user",
     "content": "Time is almost up. Stop and reply with your summary.",
@@ -325,22 +325,29 @@ async def missing_deliverables(session):
   return gone
 
 
-async def ensure_summary(session):
-  """Never finishes silently: builds a summary when the model gave none."""
+async def ensure_summary(session, messages):
+  """Never finishes empty: reports the model's own work when it gave no summary."""
   if session.final_message.strip():
     return session.final_message
-  wanted = sorted({m.group(0)
-                   for m in DELIVERABLE_RE.finditer(session.instruction)})
-  lines = []
-  for path in wanted:
-    try:
-      got = await session.exec(f"ls -la {shlex.quote(path)} 2>&1 | head -2")
-      lines.append(got.get("output", "").strip())
-    except Exception:
-      pass
-  return ("## Run summary\n\nThe model returned no closing summary. Paths"
-          " named in the task and their state at the end of the run:\n\n"
-          + ("\n".join(lines) or "(none found)"))
+  body = ""
+  for m in reversed(messages):
+    if m.get("role") == "assistant" and m.get("content"):
+      body = m["content"]
+      break
+  listing = ""
+  try:
+    got = await session.exec("ls -laR /app/files 2>&1 | head -40")
+    listing = got.get("output", "").strip()
+  except Exception:
+    pass
+  parts = ["## Run summary"]
+  if body:
+    parts.append("Analysis produced during the run:\n\n" + body)
+  if listing:
+    parts.append("Files present at the end:\n\n```\n" + listing + "\n```")
+  if len(parts) == 1:
+    parts.append("No deliverable or analysis was produced.")
+  return "\n\n".join(parts)
 
 
 async def solve(session):
@@ -459,7 +466,7 @@ async def solve(session):
                           " you made."),
           })
           continue
-        return await ensure_summary(session)
+        return await ensure_summary(session, messages)
       nudges, head = nudges + 1, text
       if message.content:  # cut off at the output limit
         messages.append(turn)

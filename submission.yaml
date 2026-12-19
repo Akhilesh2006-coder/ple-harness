@@ -7,3 +7,4 @@ serve: /opt/harness/venv/bin/python {src}/serve.py
 env:
   REASONING_EFFORT: "low"
   MAX_OUTPUT_TOKENS: "8000"
+  WORK_BUDGET_SEC: "1200"
