@@ -94,7 +94,7 @@ CACHE_MARK = "claude" in MODEL.lower()
 # calls are non-streaming, a max-effort response can take over 15 minutes
 # before any bytes arrive, so the timeout matches the egress proxy's 30-minute
 # idle limit.
-client = openai.AsyncOpenAI(max_retries=5, timeout=1800, default_headers={"User-Agent": "curl/8.5.0"})
+client = openai.AsyncOpenAI(max_retries=5, timeout=1800)
 
 SYSTEM = """You are an expert engineer working on a task in a Linux container with no internet access. Your tools \
 act inside it, and bash starts in {workdir}. Read the task and the files it points to before you start. Compute with \
@@ -325,6 +325,16 @@ async def missing_deliverables(session):
   return gone
 
 
+async def new_outputs(session):
+  """Files this run created or changed under the task's files directory."""
+  try:
+    got = await session.exec(
+        "find /app/files -newer /tmp/.ple_start -type f 2>/dev/null | head -40")
+  except Exception:
+    return []
+  return [x for x in got.get("output", "").splitlines() if x.strip()]
+
+
 async def ensure_summary(session, messages):
   """Never finishes empty: reports the model's own work when it gave no summary."""
   if session.final_message.strip():
@@ -334,17 +344,13 @@ async def ensure_summary(session, messages):
     if m.get("role") == "assistant" and m.get("content"):
       body = m["content"]
       break
-  listing = ""
-  try:
-    got = await session.exec("ls -laR /app/files 2>&1 | head -40")
-    listing = got.get("output", "").strip()
-  except Exception:
-    pass
+  made = await new_outputs(session)
+  listing = "\n".join(made)
   parts = ["## Run summary"]
   if body:
     parts.append("Analysis produced during the run:\n\n" + body)
   if listing:
-    parts.append("Files present at the end:\n\n```\n" + listing + "\n```")
+    parts.append("Files this run created:\n\n```\n" + listing + "\n```")
   if len(parts) == 1:
     parts.append("No deliverable or analysis was produced.")
   return "\n\n".join(parts)
@@ -367,6 +373,10 @@ async def solve(session):
   checks = 0
   summaries = 0
   pushed = False
+  try:
+    await session.exec("touch /tmp/.ple_start")
+  except Exception:
+    pass
   start_left = session.time_left()
   wrap_at = (max(WRAP_UP_SEC, start_left - WORK_BUDGET_SEC)
              if start_left is not None else WRAP_UP_SEC)
@@ -436,16 +446,22 @@ async def solve(session):
       if wrap_up or (message.content and not cut) or nudges == MAX_NUDGES:
         if not wrap_up and checks < MAX_CHECKS:
           gone = await missing_deliverables(session)
-          if gone or checks == 0:
+          made = await new_outputs(session)
+          if gone or not made or checks == 0:
             checks, verifying = checks + 1, True
-            messages.append({"role": "user", "content": AUDIT})
-            await session.log(f"deliverable check: missing {gone}")
+            await session.log(
+                f"deliverable check: missing {gone}, made {len(made)}")
             messages.append(turn)
+            messages.append({"role": "user", "content": AUDIT})
             messages.append({
                 "role": "user",
                 "content": (
                     ("These required deliverables are missing or empty: "
                      + ", ".join(gone) + ". ") if gone else ""
+                ) + ("" if made else
+                     "You have not created or changed any file under"
+                     " /app/files. Your deliverable must be a real file"
+                     " written there, not an empty directory. "
                 ) + ("Before you finish: re-read the task statement and list"
                      " every deliverable file it requires, with its exact full"
                      " path. Run ls -la on each one to confirm it exists and is"
