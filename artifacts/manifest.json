@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-21T04:25:32Z",
+  "created": "2026-12-21T13:04:05Z",
   "harness": {
     "name": "minimal",
     "model_api": "gemini/gemini-3.8-flash",
@@ -15,29 +15,17 @@
       "submission.yaml": "100644 0d6d163bca7af24fda8cf7df825501f4ccf62ba9",
       "taskbridge.py": "100644 26cc3d6cf8dbcaed859731ce9a6881f4ca8bfe40"
     },
-    "commit": "bf597d99959ecff64ae4256e55d11ace549e0f9b",
+    "commit": "0baf9d9e42b7abc17430b0bfb3b60ccff8443d2d",
     "dirty": false
   },
   "tasks": {
-    "wind-diaphragm-shear": {
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-      "run": "minimal-20261217-062715",
-      "trial": "wind-diaphragm-shear__7aQ37zJ",
-      "ended": "ok",
-      "reward": 0.0,
-      "tree": "e3e9750a055569d548eec66796744e410001a64610737ccd427690ea08214738",
-      "files": {},
-      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
-      "deleted": [],
-      "skipped": []
-    },
     "fire-test-validation-memo": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "minimal-20261221-033221",
       "trial": "fire-test-validation-memo__jQuygwJ",
       "ended": "ok",
       "reward": 0.596154,
       "tree": "3839525b5c4c6be3bbcca55bcdd993e9b16910da8461f6633b17025c603c03ea",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "app/files/checklist.txt": "b3ba3e5c53422cdeac33fe42b376416d87a57624",
         "app/files/ironwood.txt": "45fee1401bec620cbde558ffefa379e6bbc5e2e4",
@@ -52,6 +40,20 @@
         "app/files/val_proc.txt": "8e04b5a424fdc8ed346f97f1bd7cebe514184dc2"
       },
       "final_message": "74d61bb88a2ed63a5524bcfbaa0b151001f01348",
+      "deleted": [],
+      "skipped": []
+    },
+    "wind-diaphragm-shear": {
+      "run": "minimal-20261221-124509",
+      "trial": "wind-diaphragm-shear__7Jjcrnt",
+      "ended": "ok",
+      "reward": 0.109524,
+      "tree": "3839525b5c4c6be3bbcca55bcdd993e9b16910da8461f6633b17025c603c03ea",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "cba63c737787896925d02aa46498e1650101fd4f"
+      },
+      "final_message": "dec93ec21b6aa316089212501882017c9e9bb682",
       "deleted": [],
       "skipped": []
     }
