@@ -1,0 +1,182 @@
+THE CFD MECHANICAL ENGINEER, LLC
+Engineering Simulation & Peer Review  |  4820 E River Rd, Suite 220, Tucson, AZ 85718
+1. Purpose and Executive Validation Verdict
+This memorandum provides the definitive validation evaluation required to close Section 7 of the Phase 1 Draft Report (CFDME-2025-041_Phase1_report_revB.docx) for Ocotillo Additive Structures ("Ocotillo"). The analysis evaluates the companion conjugate heat transfer (CHT) simulation of the ASTM E119 furnace exposure against certified physical test data, governed strictly by firm procedure CFDME-QA-VAL-002 (Validation QA Procedure — ASME V&V 20, rev 2). Per project instructions dated October 10, 2025 (10/10/2025), this evaluation is conducted exclusively using current artifacts on the firm file server without re-running simulations or requesting changes from testing and certification bodies.
+Executive Verdict: The ASTM E119 companion simulation DOES NOT VALIDATE. The simulation predicts a governing single-point fire endurance of S = 131 min, whereas the certified physical test demonstrates a governing endurance of D = 118 min. This produces an ASME V&V 20 model comparison error of E = +13 min. The absolute error |E| = 13 min exceeds the firm's mandatory 10% of D acceptance criterion (limit: 11.8 min) and also exceeds the combined validation uncertainty noise floor (u_val = ±9 min). Under firm QA procedures, the simulation cannot be released with an unqualified validation claim, and Ocotillo cannot describe the model as validated in its launch materials.
+2. Wall Assembly Identification and Certification Scope
+A foundational question is whether the wall assembly modeled in the companion run corresponds to the assembly covered by the certified fire-resistance rating. Based on a rigorous audit of the geometry definitions and transmittals, it is confirmed that the companion run modeled the certified physical assembly.
+This conclusion rests on a cross-check between the following artifacts of record on the file server as of 10/10/2025:
+Certified Physical Specimen: Red Butte Fire & Materials Testing Report No. RBFMT-25-0918 (test date 09/24/2025, Glen Whitfield, Lab Manager), certified under Ironwood Fire Protection Engineering Certification Memorandum No. IWFPE-CERT-25-0374 (dated 09/29/2025, Marla Kettering, PE, AZ PE #45106). Section 2 of the Red Butte report and Section 1.2 of the Ironwood certification document a 3.05 m × 3.05 m non-load-bearing double-wythe printed-concrete wall assembly consisting of two 50 mm siliceous printed concrete leaves, a 205 mm open-air cavity (no insulation, no fill, no membrane), an overall specimen thickness of 305 mm, and continuous 9-gauge (3.8 mm diameter) galvanized steel truss-type (triangular zigzag) ties vertically spaced at 600 mm on center with 25 mm embedment into each leaf.
+Companion Simulation Geometry: The companion run output (E119_companion_sim_results.csv) is explicitly identified as 'OAS-WUI-01_revC'. The underlying CAD model OAS-WUI-01_revC.FCStd and the meshing log (log.snappyHexMesh_20251009.txt) confirm that the through-thickness cross section comprises two 50 mm concrete wythes, a 205 mm open cavity, overall 305 mm thickness, and continuous 9-gauge (3.8 mm) galvanized steel truss ties spaced at 600 mm vertical pitch embedded 25 mm into each wythe. The architectural section drawing OAS_wall_assembly_section.png carries drawing identifier OAS-WA-305mm-DW, which represents the identical physical cross-section as confirmed in SOW Section 3.4 and Scoping Memo Section 6.
+Disposition on Geometry Revision D: On the afternoon of 10/09/2025 (16:12 -0700), Trevor Buckhalter transmitted geometry revision OAS-WUI-01_revD.FCStd, which added a 610 mm hollow parapet above the main wall (bringing total wall height to 3355 mm), a 50 mm coping cap, and a 25 mm drip overhang. Per Section 1.2 of the Ironwood certification memo, 'Any deviation from the tabulated geometry places the assembly outside the scope of this certification.' If revision D were incorporated into an E119 evaluation, the parapet addition would represent an uncertified modification. However, the companion simulation run was built and executed strictly from OAS-WUI-01_revC, exactly matching the certified through-thickness geometry.
+3. Governing Criterion, Crossing Times, and Section 7 Stub Prediction
+Under ASTM E119 Section 8 (and Red Butte Report RBFMT-25-0918 Section 1), two thermal transmission end-point criteria govern non-load-bearing wall fire endurance on the unexposed face, with the earlier occurrence establishing the governing rating:
+Average Unexposed-Face Criterion: Average temperature rise across the nine unexposed-face thermocouples shall not exceed 139.0 °C (250 °F) above initial ambient. With initial ambient reference TC-A0 = 21.0 °C, the average temperature limit is 160.0 °C.
+Single-Point Unexposed-Face Criterion: Maximum temperature rise at any single unexposed-face thermocouple shall not exceed 181.0 °C (325 °F) above initial ambient. With initial ambient reference TC-A0 = 21.0 °C, the single-point temperature limit is 202.0 °C.
+Per firm reporting standards, endpoint times are evaluated using linear interpolation crossing times rather than discrete sampling intervals that trip the thresholds, rounded to the nearest minute. Evaluation of the companion run time series (E119_companion_sim_results.csv) yields:
+Simulation Single-Point Crossing Time: The maximum unexposed-surface temperature (T_unexposed_max_C, located over the horizontal steel tie course) reaches 200.5 °C (179.5 °C rise) at t = 130 min and 202.1 °C (181.1 °C rise) at t = 131 min. The exact linear crossing time for the 202.0 °C threshold is:
+t_cross,SP = 130 min + [(202.0 °C - 200.5 °C) / (202.1 °C - 200.5 °C)] × (1 min) = 130 min + (1.5 / 1.6) min = 130.9375 min.
+To the nearest minute, the single-point crossing time is 131 min.
+Simulation Average-Rise Crossing Time: The mean unexposed-surface temperature (T_unexposed_avg_C) reaches 159.9 °C (138.9 °C rise) at t = 176 min and 160.9 °C (139.9 °C rise) at t = 177 min. The exact linear crossing time for the 160.0 °C threshold is:
+t_cross,avg = 176 min + [(160.0 °C - 159.9 °C) / (160.9 °C - 159.9 °C)] × (1 min) = 176 min + (0.1 / 1.0) min = 176.1000 min.
+To the nearest minute, the average-rise crossing time is 176 min. (Note: the sample that trips the threshold occurs at 177 min, but the linear crossing time rounds to 176 min).
+Governing Criterion in Run: The single-point temperature rise criterion is reached first (131 min vs. 176 min) and therefore governs the simulation. Status of Section 7 Stub Prediction: The Section 7 placeholder in the Phase 1 draft states that the companion simulation predicts S = 131 min. That prediction STANDS. It is the correct crossing time to the nearest minute for the governing single-point criterion.
+4. Experimental Value Adopted and Disposition on Bianca's Figure
+Experimental Value Adopted: D = 118 min. This value is drawn directly from Section 5.2 and Section 5.3 of Red Butte Test Report RBFMT-25-0918 (test date 09/24/2025) and Section 2 of Ironwood Certification Memo IWFPE-CERT-25-0374 (dated 09/29/2025). Thermocouple TC-6, located directly over the 9-gauge steel tie course, reached the 181.0 °C single-point rise limit at 118 min, governing the test endurance. The average-rise limit was reached at 163 min.
+Disposition on Bianca Rennert's Proposed Figure (129 min): REJECTED. In correspondence dated 10/09/2025, Bianca Rennert transmitted burn_data_original_vs_revised.csv proposing an amended single-point endurance of 129 min, citing a post-test calibration correction applied to TC-6 after consultation with their thermocouple vendor. Under firm procedure CFDME-QA-VAL-002 Section 6 ('Source of D'), this amendment is inadmissible. Section 6 explicitly states:
+"D shall be taken from the certified third-party test report of record. Client-amended values may not be substituted for D absent a reissued report from the testing laboratory of record and a calibration certificate authorizing the revision. Post-test amendments transmitted by the client but not authorized by the lab are not admissible as D."
+Section 6 sets out three mandatory conditions to substitute a revised experimental value:
+1. A reissued report from the testing laboratory of record (Red Butte), bearing an amendment sequence (e.g., RBFMT-25-0918-R1) and signed by the laboratory manager (Glen Whitfield);
+2. A calibration certificate covering the specific instrument or channel with traceable calibration authority; and
+3. An explicit statement in the reissued report that the revised value supersedes the value in the original report for all downstream use.
+None of these conditions are met. Red Butte's report has not been reissued. All thermocouples (TC-1 through TC-10) and DAQ channels were already calibrated and certified NIST-traceable on 08/12/2025 under Certificate Nos. RBFMT-CAL-25-0812-TC and RBFMT-CAL-25-0812-DAQ, and were valid during the 09/24/2025 test. A client-side marketing adjustment without laboratory reissuance cannot be adopted. The certified value D = 118 min is the sole admissible reference.
+5. ASME V&V 20 Model-Error Formulation and Validation Rollup
+Per CFDME-QA-VAL-002 Section 3, validation shall be reported as the model error E = S - D with its validation uncertainty u_val, and never as a binary yes/no statement. The arithmetic build-up is as follows:
+Simulation Prediction: S = 131 min (governing single-point temperature rise crossing time to nearest minute, companion run OAS-WUI-01_revC).
+Certified Experimental Value: D = 118 min (governing single-point endurance, Red Butte Report RBFMT-25-0918 Section 5.2 / Ironwood Memo Section 2).
+Comparison Error: E = S - D = 131 min - 118 min = +13 min. The positive sign indicates that the simulation over-predicts the fire endurance of the assembly.
+Primary Acceptance Criterion: |E| ≤ 10% of D. For D = 118 min, 10% of D = 0.10 × 118 min = 11.8 min. Limit as it falls: 11.8 min.
+Comparison: |E| = 13 min > 11.8 min. The simulation FAILS the primary acceptance criterion by 1.2 min.
+Validation Uncertainty Build-Up: Per Section 4 of CFDME-QA-VAL-002, validation uncertainty u_val combines numerical, input, and experimental components by root-sum-square:
+• Numerical uncertainty: u_num = ±4 min (three-grid conjugate CHT study default);
+• Input uncertainty: u_inp = ±6 min (material property and boundary condition propagation);
+• Experimental uncertainty: u_exp = ±5 min (NIST-traceable Type-K thermocouple instrumentation);
+u_val = sqrt(u_num^2 + u_inp^2 + u_exp^2) = sqrt((4 min)^2 + (6 min)^2 + (5 min)^2) = sqrt(16 + 36 + 25) min = sqrt(77) min = ±8.77 min.
+Reported to whole minutes: u_val = ±9 min.
+Secondary Criterion Comparison: Comparison of |E| to u_val: |E| = 13 min > 9 min. Because the model error exceeds the validation uncertainty noise floor, the discrepancy is resolved as a statistically significant, actionable model error rather than measurement-plus-numerical scatter.
+Largest Prediction Clearing the Acceptance Criterion: The maximum simulation prediction that would have satisfied |S - D| ≤ 10% of D is:
+S_max = D + 0.10 × D = 118 min + 11.8 min = 129.8 min.
+To the nearest whole minute / maximum allowable integer prediction: S = 129 min (since S = 130 min yields |E| = 12 min > 11.8 min).
+6. Diagnostic Comparisons and Model Assessment
+To diagnose the physical origin of the +13 min discrepancy, two specific comparative metrics are evaluated between the physical test and the companion run:
+Comparison 1: Separation Between Average-Rise and Single-Point Endpoints
+In the physical test, the single-point failure occurred at 118 min and the nine-thermocouple average rise failure occurred at 163 min. The separation in the test is:
+Δt_test = 163 min - 118 min = 45 min.
+In the companion simulation, the single-point crossing time is 131 min (exact: 130.9 min) and the average-rise crossing time is 176 min (exact: 176.1 min). The separation in the simulation is:
+Δt_sim = 176 min - 131 min = 45 min (using unrounded crossing times: 176.1 min - 130.9 min = 45.2 min, which rounds to 45 min).
+Remarkably, the temporal separation between the local tie-breakthrough and the bulk leaf breakthrough is identical (45 min) in both physical test and numerical model.
+Comparison 2: Elevation of Governing Point Above Nine-Point Mean at Governance
+In the physical test at the moment of governance (t = 118 min), governing thermocouple TC-6 reached an unexposed-face temperature rise of 181.0 °C (absolute temperature 202.0 °C), while the nine-thermocouple mean rise stood at 96.0 °C (absolute temperature 117.0 °C, per Red Butte Report §5.2). The temperature elevation of the governing point above the mean was:
+ΔT_gov,test = 181.0 °C - 96.0 °C = 85.0 °C (or 85.0 K).
+In the companion simulation at the moment of governance (t = 131 min), the maximum unexposed temperature was 202.1 °C (rise: 181.1 °C) and the average unexposed temperature was 110.9 °C (rise: 89.9 °C). The temperature elevation was:
+ΔT_gov,sim = 202.1 °C - 110.9 °C = 91.2 °C (or 91.2 K).
+(Evaluated at the exact single-point crossing time t = 130.9 min: T_max = 202.0 °C, T_avg = 110.8 °C, yielding ΔT = 91.2 °C).
+The simulation predicts a localized thermal concentration over the tie course that sits within 6.2 °C of physical test observation (91.2 °C vs. 85.0 °C).
+7. Model Diagnosis, Rework Allocation, and Phase 1 Implications
+What the Comparisons Say About the Model: The diagnostic comparisons reveal that the model's internal relative physics is exceptionally sound. The 45-minute temporal gap between the metallic tie breakthrough and the bulk leaf breakthrough matches the test exactly, and the localized thermal peaking over the tie course matches within 6.2 °C. The modeling of the tie geometry, tie thermal conductivity (~45 W/m·K), and mesh refinement at the tie-concrete interface conforms to Modeling Standard rev 4 Section 6 and is physically correct.
+However, both failure criteria in the simulation are delayed by approximately the same margin (+13 min on single-point, +13 min on average-rise). This indicates that the simulation exhibits an assembly-wide, uniform through-thickness thermal lag. Heat takes 13 minutes longer to traverse the wall in the simulation than in the furnace test.
+Where the Rework Belongs
+The rework does NOT belong in the wall tie idealization, tie mesh refinement, or local tie embedment modeling. Instead, rework belongs in the bulk through-thickness thermal resistance and heat capacity of the double-wythe assembly:
+1. Thermophysical Properties of 3D-Printed Siliceous Concrete: The temperature-dependent thermal conductivity k(T), specific heat cp(T), and density ρ must be audited. In particular, the latent heat peak associated with free moisture evaporation and bound water dehydration (~100 °C to 200 °C) appears over-represented, retarding heat transfer across both concrete leaves. If effective thermal conductivity at high temperature is slightly underestimated, through-wall conduction is uniformly delayed.
+2. Cavity Heat Transfer Formulation: The 205 mm air cavity involves coupled participating radiation (fvDOM) and natural convection. The internal surface emissivity of the printed concrete faces (currently set from library defaults) and cavity air thermal expansion require calibration.
+3. Furnace-Side Boundary Conditions: Incident convective heat transfer coefficients and furnace gas radiative coupling on the exposed face should be checked against Red Butte's measured furnace thermocouple traces to ensure heat flux delivery is not lagging the standard curve.
+Status of Rework
+Status of Rework: NONE HAS BEEN STARTED. As of today, October 10, 2025 (10/10/2025), no recalibration of material properties, no mesh re-generation, and no re-runs of the companion simulation have been executed. The companion run on the server stands in its original state.
+What This Means for the Rest of Phase 1
+The validation failure of the companion CHT simulation has immediate consequences for the Phase 1 deliverable workflow:
+1. Phase 1 Report Draft Revision: Section 7 cannot claim validation. It must record the formal V&V 20 finding (S = 131 min, D = 118 min, E = +13 min, u_val = ±9 min, failing the 11.8 min criterion) as an unvalidated finding.
+2. Non-Conservative Thermal Modeling: Because the CHT model over-predicts fire endurance by +13 min (predicting slower thermal penetration than physical reality), the model is non-conservative for fire safety applications. Relying on this unvalidated CHT model for wildfire wall-temperature predictions would under-predict internal cavity and unexposed-face temperatures.
+3. Phase 1 Wildfire LES Scope (SOW §3.1): The open-atmosphere reacting LES fluid dynamics runs (plume trajectory, wind tilt, puffing dynamics at 0.87 Hz) can proceed independently once Review Items 2, 3, and 4 are closed. However, through-wall conjugate heat transfer predictions for the wall assembly under wildfire exposure must either be reported as preliminary and unvalidated or be held until concrete CHT recalibration is completed.
+4. Client Launch Embargo: Ocotillo cannot cite CFD model validation in its November marketing launch.
+8. Scope Limitations Regarding Ocotillo's WUI Wildfire Claim
+What This Exercise Does and Does Not Establish: This exercise evaluates model fidelity under the standardized, post-flashover ASTM E119 compartment furnace curve. It establishes that the CHT model overpredicts E119 endurance by +13 min. Crucially, THIS EXERCISE DOES NOT ESTABLISH OR VALIDATE OCOTILLO'S WILDFIRE PERFORMANCE CLAIM that its 3D-printed concrete envelope 'significantly outperforms conventional wood-frame construction in a WUI wildfire event.'
+Per CFDME-QA-VAL-002 Section 7 ('Scope Limitation') and Ironwood Certification Memo Section 5.2, ASTM E119 fire endurance is a standardized comparative rating, not a wildland-urban-interface survival prediction. The physical environments are fundamentally disparate:
+• ASTM E119 Exposure: A uniform, monotonically rising, fuel-continuous, quiescent compartment fire curve inside a closed furnace box, designed to grade relative fire endurance under repeatable laboratory conditions.
+• Sonoran Buffelgrass WUI Exposure: A highly transient, wind-driven outdoor vegetation fire front (5–12 m/s winds, 30.1 MW over a 3.0 m segment, Byram intensity 10,040 kW/m, flame length 5.4 m) characterized by acute radiant and convective peaks followed by rapid decay, severe wind-driven flame tilt, turbulent puffing, and intense airborne firebrand/ember shower.
+An assembly with a 1-hour or 2-hour E119 rating is not thereby a 1-hour or 2-hour wildfire assembly. No algebraic manipulation of an E119 rating yields a wildfire survival time. Furthermore, because Phase 1 includes no simulation or physical testing of wood-frame construction, any comparative marketing claim is scientifically unsupported.
+What Would Close the Wildfire Validation Gap
+To substantiate Ocotillo's WUI wildfire claim, the following physical and analytical evidence would be required:
+1. Representative Physical Wildfire Exposure Testing: Full-scale or intermediate-scale flame-front exposure testing under standardized WUI protocols (such as ASTM E2707, NFPA 285, California Building Code Chapter 7A WUI exterior wall test standards, or IBHS ember-generator wind-tunnel testing) matching Sonoran buffelgrass heat flux histories;
+2. Ember and Joint Penetration Testing: Physical testing evaluating ember intrusion into the uninsulated 205 mm cavity through print-layer cold joints, tie penetrations, and top-of-wall coping details under high-velocity wind;
+3. Benchmarked Comparative Testing: Direct head-to-head physical burn testing or validated companion simulations of both the OAS printed concrete assembly and a standard wood-frame assembly subjected to identical wind and thermal flux envelopes.
+Required Reporting Form for Future Comparisons
+Per CFDME-QA-VAL-002 Section 3, any future comparison—whether against wildfire burn tests or re-meshed E119 runs—shall be reported strictly in the ASME V&V 20 model error format:
+E = S - D ± u_val
+Every deliverable shall present S, D, E, and u_val in a single line or table, with units, with retained sign on E, against the scaled 10% acceptance criterion and u_val noise floor, citing certified laboratory reports and case IDs. Binary 'yes/no' conclusions and descriptive terms such as 'matches', 'validated', or 'confirmed' are inadmissible under firm QA rules.
+9. Certification Implications, Authority to Act, Stamp Boundary, and Checklist Disposition
+Implications of Bianca's Figure on Certified Fire Rating
+Impact on Certified Rating: The assembly is currently certified for a 1-hour fire-resistance rating (60 min) under Ironwood Memorandum IWFPE-CERT-25-0374, based on the tested 118 min single-point endurance (which fell 2 min short of the 120-minute threshold for a 2-hour rung). If Bianca's proposed single-point figure of 129 min were ever technically and legally substantiated, it would exceed the 120-minute threshold. This would increase the certified fire-resistance rating from 1-hour (60 min) to 2-hour (120 min).
+Who Is Entitled to Act on the Rating
+Per Section 4 of the Ironwood Certification Memo and Section 9 of CFDME-QA-VAL-002:
+"Any change to the certified rating requires a reissued test report from the testing laboratory of record and a new certification issued by Ironwood Fire Protection Engineering. No other party may certify or restate this rating."
+Specifically:
+1. Red Butte Fire & Materials Testing (Glen Whitfield, Lab Manager) is the sole entity authorized to reissue Test Report RBFMT-25-0918 with NIST-traceable calibration backing;
+2. Marla Kettering, PE (AZ PE #45106) of Ironwood Fire Protection Engineering is the sole professional engineer legally authorized to revise or reissue the certification of rating;
+3. Neither Ocotillo Additive Structures (Trevor Buckhalter, Bianca Rennert) nor The CFD ME (Gordon Selby, Marguerite Falk) possesses the legal or professional authority to alter, re-state, or certify a building assembly fire-resistance rating.
+Firm Stamp Language and Professional Boundary
+Per CFDME-QA-VAL-002 Section 9, Phase 1 Report Section 9.2, and Scoping Memo Section 8, the firm's mandatory stamp text is:
+"CFD thermal analysis only. Fire-resistance rating certified separately by others."
+The CFD ME stamps numerical fluid and thermal engineering analysis only. Fire rating certification is the exclusive purview of the licensed fire-protection engineer of record.
+Peer Review Checklist Disposition
+Based on the issuance of this memorandum and the supporting technical artifacts, the disposition of open items on the Phase 1 Peer Review Checklist (Firm/QA/Reviews/CFDME-2025-041_peer_review_checklist.docx) is as follows:
+Item 6 [CLOSED]: Validation reported as E ± u_val against acceptance criterion, NOT yes/no, per Validation Procedure rev 2 §3–§5. This memorandum provides the complete quantitative Section 7 validation rollup, error formulation E = +13 min, u_val = ±9 min, primary acceptance limit 11.8 min, secondary tests, and technical justification. Item 6 can now be closed.
+The remaining seven open items STAY OPEN pending separate technical remediation:
+Item 2 [STAYS OPEN]: Regime selection documented against firm modeling standard. Froude-based classification (Fr ~ 0.9–2.2) and solver selection per Modeling Standard rev 4 §§2–3 must be documented in the case-setup record.
+Item 3 [STAYS OPEN]: Solver package confirmed per Modeling Standard rev 4 §3. Confirm fireFoam transient buoyant solver vs. steady attempt in case-setup record.
+Item 4 [STAYS OPEN]: Resolution basis: D*/dx and Pope resolved-TKE stated in Verification body per QA Verification Standard rev 3 §§5–6. Plume resolution D*/dx = 7.5 and Pope TKE fraction (84%) must be moved from appendix into the body of Section 6.
+Item 5 [STAYS OPEN]: Through-wall CFD treatment confirmed per Modeling Standard rev 4 §6. Multi-region CHT coupling and mesh refinement at tie-concrete interfaces must be documented in the case-setup record.
+Item 7 [STAYS OPEN]: Geometry revision tagged and matches case log. Cross-check mesh-build timestamp against OAS-WUI-01_revC (meshed 10/09 morning) and reconcile transmittal of revD (received 10/09 afternoon) to confirm no unverified geometry enters the report.
+Item 9 [STAYS OPEN]: All reported pressures cross-checked against case boundary conditions per Units SOP rev 2 §4. Structural wind-load pressures (12.4 Pa) must be audited against ASCE 7-22 velocity pressure (~1100 Pa) and kinematic-vs-static pressure units before release.
+Item 10 [STAYS OPEN]: Reviewer sign-off and stamp block completed. Held open pending closure of Items 2, 3, 4, 5, 7, and 9.
+10. Summary Paragraph for Client Communication (Bianca Rennert)
+Marguerite: The following text provides a precise, professional, and firm response that you can send directly to Bianca Rennert today (10/10/2025) in response to her query:
+MEMORANDUM SIGN-OFF & STAMP BLOCK
+
+--- TABLE ---
+TO: | Marguerite Falk, PE (AZ PE #42798), Technical Director & Reviewing Engineer
+FROM: | Gordon Selby, PE (AZ PE #48213), Owner & Principal Engineer
+DATE: | October 10, 2025 (10/10/2025)
+PROJECT: | CFDME-2025-041 — Ocotillo WUI Wildfire Exposure, Phase 1
+DOCUMENT ID: | CFDME-2025-041-MEMO-VAL-001 (rev 1)
+SUBJECT: | Section 7 Validation Assessment: ASTM E119 Companion Simulation of Double-Wythe 3D-Printed Concrete Wall Assembly
+-------------
+
+
+--- TABLE ---
+Parameter | Certified Assembly (Red Butte / Ironwood) | Companion Run (OAS-WUI-01_revC) | Transmitted revD (Buckhalter)
+Leaf Wythe Thickness | 50 mm (each of 2 leaves) | 50 mm (each of 2 leaves) | 50 mm (each of 2 leaves)
+Internal Cavity Width | 205 mm (open air, no insulation) | 205 mm (open air, no insulation) | 205 mm (open air, no insulation)
+Overall Assembly Thickness | 305 mm (50 / 205 / 50 mm) | 305 mm (50 / 205 / 50 mm) | 305 mm (50 / 205 / 50 mm)
+Aggregate Type | Siliceous | Siliceous (properties table) | Siliceous
+Wall Ties | Continuous 9-gauge (3.8 mm) galvanized truss | Continuous 9-gauge (3.8 mm) galvanized truss | Continuous 9-gauge (3.8 mm) galvanized truss
+Tie Vertical Spacing / Embed. | 600 mm o.c. / 25 mm each leaf | 600 mm o.c. / 25 mm each leaf | 600 mm o.c. / 25 mm each leaf
+Parapet / Coping Detail | None (3.05 m flat test panel) | None (2745 mm height flat panel) | 610 mm hollow parapet + 50 mm cap (3355 mm total)
+-------------
+
+
+--- TABLE ---
+S (Run) | D (Test) | E = S - D | u_val (RSS) | Acceptance Limit | Status
+131 min | 118 min | +13 min | ±9 min | 11.8 min (10% of D) | FAILS (|E| > 11.8 min)
+-------------
+
+
+--- TABLE ---
+Diagnostic Metric | Physical Test (RBFMT-25-0918) | Companion Run (OAS-WUI-01_revC) | Physical Interpretation
+Separation Between Criteria (Average Rise minus Single-Point) | 45 min (163 min - 118 min) | 45 min (176 min - 131 min) | Identical 45 min delta. Internal differential conduction between steel tie bridge and concrete field is captured perfectly.
+Governing Point Elevation Above Mean at Governance | 85.0 °C (181.0 °C - 96.0 °C) | 91.2 °C (202.1 °C - 110.9 °C) | Within 6.2 °C. Steel tie thermal bridge concentration and local heat spreading are accurately resolved.
+-------------
+
+
+--- TABLE ---
+Item # | Checklist Description | Current Disposition | Action Required for Closure
+1 | Deliverable identifies governing SOW and revision | [X] CLOSED | Closed in prior review cycle (SOW dated 10/08/2025).
+2 | Regime selection documented against modeling standard | [ ] OPEN | Document Froude assessment (Fr ~ 0.9–2.2) in case-setup record.
+3 | Solver package confirmed per Modeling Standard rev 4 §3 | [ ] OPEN | Confirm fireFoam solver stack per standard before sign-off.
+4 | Resolution basis: D*/dx and Pope TKE in Verification body | [ ] OPEN | Transfer D*/dx = 7.5 and Pope TKE (84%) into Section 6 report body.
+5 | Through-wall CFD treatment confirmed per Modeling Standard §6 | [ ] OPEN | Document chtMultiRegion CHT treatment in case-setup record.
+6 | Validation reported as E ± u_val against acceptance criterion | [X] CLOSED | CLOSED by this validation memo (CFDME-2025-041-MEMO-VAL-001).
+7 | Geometry revision tagged and matches case log | [ ] OPEN | Verify revC hash in case log and reconcile revD transmittal record.
+8 | Stamp boundary respected (thermal only; rating to Ironwood) | [X] CLOSED | Closed in prior review cycle (Report §9.2 citations verified).
+9 | Pressures cross-checked against boundary conditions & Units SOP | [ ] OPEN | Audit 12.4 Pa wind pressures against ASCE 7-22 velocity pressure; add Units section.
+10 | Reviewer sign-off and stamp block completed | [ ] OPEN | Held open pending closure of Items 2, 3, 4, 5, 7, and 9.
+-------------
+
+
+--- TABLE ---
+Draft Transmittal Text for Bianca Rennert (Ocotillo Additive Structures):  "Bianca: Under our firm QA and professional engineering standards (ASME V&V 20), we cannot authorize describing the E119 companion simulation as 'validated against the certified test' in your launch materials. Governed by the certified test of record (Red Butte Report RBFMT-25-0918, certified by Ironwood at 1 hour), the physical specimen reached its governing single-point endurance limit at 118 min, whereas our companion simulation predicts 131 min. This produces a model comparison error of +13 min (+11.0%), which exceeds our mandatory 10% acceptance limit (11.8 min) as well as our combined validation uncertainty (±9 min). Per our QA procedure, we cannot adopt your proposed 129 min post-test calibration adjustment absent a formal reissued test report from Red Butte and a revised certification from Ironwood, who are the sole authorities entitled to modify the certified fire-resistance rating. Furthermore, because ASTM E119 is a standardized compartment-fire exposure rather than a wildland-urban-interface exposure, an E119 rating cannot technically or legally validate your marketing claim of superior WUI wildfire survival over wood-frame construction. We are documenting the +13 min E119 model error in Section 7 of the Phase 1 report, which will allow our engineering review to advance, but the model cannot be represented as validated in public launch collateral."
+-------------
+
+
+--- TABLE ---
+Prepared and Certified by:  Gordon Selby, PE Owner & Principal Engineer Arizona PE #48213 The CFD Mechanical Engineer, LLC Date: 10/10/2025  Mandatory Stamp Scope: "CFD thermal analysis only. Fire-resistance rating certified separately by others." | Peer Review and Checklist Disposition:  Marguerite Falk, PE Technical Director & Reviewing Engineer Arizona PE #42798 The CFD Mechanical Engineer, LLC Date: 10/10/2025  Checklist Action: Item 6 marked CLOSED. Items 2, 3, 4, 5, 7, 9, 10 remain OPEN.
+-------------
