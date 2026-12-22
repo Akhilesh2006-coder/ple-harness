@@ -24,6 +24,7 @@ import json
 import os
 import re
 import shlex
+import time
 
 import openai
 import taskbridge
@@ -144,6 +145,51 @@ TOOLS = [
 ]
 
 
+MCP_TOOLS = [
+    tool(
+        "mcp_find",
+        "Search the project application tools this task exposes (documents,"
+        " spreadsheets, email, CAD and so on). Returns matching tool names,"
+        " what they do, and the arguments the best matches take. Use this"
+        " before mcp_call.",
+        query="string",
+    ),
+    tool(
+        "mcp_call",
+        "Call a project application tool found with mcp_find. `tool_name` is"
+        " the name it reported; `arguments` is a JSON object encoded as a"
+        " string, matching that tool's schema.",
+        tool_name="string",
+        arguments="string",
+    ),
+]
+
+
+async def mcp_connect(session):
+  """Returns {tool name: (client, definition)} for every task MCP server."""
+  found = {}
+  for srv in getattr(session, "mcp_servers", None) or []:
+    try:
+      client = taskbridge.MCPClient(session, srv["url"])
+      await client.initialize()
+      for t in await client.list_tools():
+        if isinstance(t, dict) and t.get("name"):
+          found[t["name"]] = (client, t)
+    except Exception as exc:  # pylint: disable=broad-except
+      await session.log(f"mcp: {srv.get('name')} unavailable: {exc}")
+  if found:
+    await session.log(f"mcp: {len(found)} tool(s) available on demand")
+  return found
+
+
+def mcp_describe(name, definition, schema=False):
+  """One catalogue line for `name`, optionally with its argument schema."""
+  line = f"{name}: {(definition.get('description') or '').strip()[:200]}"
+  if schema:
+    line += "\n  arguments: " + json.dumps(definition.get("inputSchema") or {})
+  return line
+
+
 def clip(text):
   """Truncates `text` in the middle if it exceeds `RESULT_CHARS` characters.
 
@@ -194,7 +240,7 @@ def marked(messages):
   return out
 
 
-async def run_tool(session, fn):
+async def run_tool(session, fn, mcp=None):
   """Executes a single tool call in the task container and returns its output.
 
   Rewrites `fn["arguments"]` as canonical JSON (or `"{}"` if invalid) so the
@@ -228,6 +274,34 @@ async def run_tool(session, fn):
       return clip(
           (await session.read_file(args["path"])).decode("utf-8", "replace")
       )
+    if name == "mcp_find":
+      catalogue = mcp or {}
+      q = str(args.get("query") or "").lower()
+      hits = [n for n, (_, d) in catalogue.items()
+              if q in n.lower() or q in (d.get("description") or "").lower()]
+      if not hits:
+        hits = list(catalogue)[:40]
+        head = f"no name or description matched {q!r}; first tools:\n"
+      else:
+        head = f"{len(hits)} match(es):\n"
+      lines = [mcp_describe(n, catalogue[n][1], schema=i < 6)
+               for i, n in enumerate(hits[:40])]
+      return clip(head + "\n".join(lines) if lines else "no MCP tools")
+    if name == "mcp_call":
+      entry = (mcp or {}).get(str(args.get("tool_name") or ""))
+      if entry is None:
+        return (f"error: no MCP tool named {args.get('tool_name')!r};"
+                " run mcp_find first")
+      try:
+        payload = json.loads(args.get("arguments") or "{}")
+        if not isinstance(payload, dict):
+          raise ValueError("not a JSON object")
+      except ValueError as exc:
+        return (f"error: arguments must be a JSON object encoded as a string"
+                f" ({exc}); schema is "
+                + json.dumps(entry[1].get("inputSchema") or {}))
+      return clip(json.dumps(
+          await entry[0].call_tool(args["tool_name"], payload)))
     if name == "write_file":
       return (
           f"wrote {await session.write_file(args['path'], args['content'])}"
@@ -235,7 +309,7 @@ async def run_tool(session, fn):
       )
     return f"error: there is no tool named {name}"
   # ValueError: content with an unpaired surrogate
-  except (taskbridge.TaskError, KeyError, ValueError) as exc:
+  except (taskbridge.TaskError, KeyError, ValueError, RuntimeError) as exc:
     return f"error: {type(exc).__name__}: {exc}"
 
 
@@ -391,12 +465,17 @@ async def solve(session):
   except Exception:
     await session.log("warning: no run marker; the output gate is inactive")
   start_left = session.time_left()
-  wrap_at = (max(WRAP_UP_SEC, start_left - WORK_BUDGET_SEC)
-             if start_left is not None else WRAP_UP_SEC)
+  # Seconds lost to an unreachable endpoint. The work budget is wall-clock, so
+  # without this an outage spends the agent's window for it.
+  stalled = 0.0
+  mcp = await mcp_connect(session)
+  tools = TOOLS + MCP_TOOLS if mcp else TOOLS
   nudges, head, waits = 0, "", iter(RETRY_WAITS)
   turns, verifying, looping, recent = 0, False, False, []
   while True:
     left = session.time_left()  # None when the task has no time limit
+    wrap_at = (max(WRAP_UP_SEC, start_left - WORK_BUDGET_SEC - stalled)
+               if start_left is not None else WRAP_UP_SEC)
     wrap_up = left is not None and left < wrap_at
     effort_now = (EFFORT_DEEP if SANDWICH and (turns == 0 or verifying)
                   else EFFORT)
@@ -416,12 +495,13 @@ async def solve(session):
       })
     if wrap_up and messages[-1:] != [WRAP_UP]:  # asked once, also on a retry
       messages.append(dict(WRAP_UP))
+    _began = time.monotonic()
     try:  # a call still running when the wrap-up starts is stopped
       reply = await asyncio.wait_for(
           client.chat.completions.create(
               model=MODEL,
               messages=marked(messages),
-              tools=TOOLS,
+              tools=tools,
               tool_choice="none" if wrap_up else "auto",
               reasoning_effort=effort_now,
               max_completion_tokens=MAX_OUTPUT_TOKENS,
@@ -432,6 +512,9 @@ async def solve(session):
       continue
     except openai.APIError as exc:
       if await recover(session, messages, exc, waits, WRAP_UP_SEC):
+        stalled += time.monotonic() - _began
+        await session.log(f"endpoint unreachable; budget paused, {stalled:.0f}"
+                          " s credited back so far")
         continue
       raise
     waits, turns = iter(RETRY_WAITS), turns + 1
@@ -518,7 +601,7 @@ async def solve(session):
       await session.log(
           f"{call['function']['name']} {call['function']['arguments'][:200]}"
       )
-      content = await run_tool(session, call["function"])
+      content = await run_tool(session, call["function"], mcp)
       messages.append(
           {"role": "tool", "tool_call_id": call["id"], "content": content}
       )
