@@ -325,17 +325,20 @@ async def missing_deliverables(session):
   return gone
 
 
-# Across the 29 dev tasks deliverables sit under four different roots, so the
-# gate watches all of them rather than assuming one.
-WATCH_ROOTS = "/app/output /app/files /app/tools/.apps_data /filesystem"
+# Deliverables land in many places: /filesystem/.../submission.zip, /app/output,
+# /app/files, /app/tools/.apps_data, or /app itself. Scan the two trees and
+# prune the directories that churn on their own.
+WATCH_ROOTS = "/app /filesystem"
+PRUNE = (" \\( -name node_modules -o -name .venv -o -name venv -o -name .git"
+         " -o -name __pycache__ -o -name mcp_servers -o -name .cache \\) -prune")
 
 
 async def new_outputs(session):
   """Paths created or changed since the run began, or None when unknowable."""
   try:
     got = await session.exec(
-        "test -e /tmp/.ple_start || exit 9; find " + WATCH_ROOTS
-        + " -newer /tmp/.ple_start -type f 2>/dev/null | head -40")
+        "test -e /tmp/.ple_start || exit 9; find " + WATCH_ROOTS + PRUNE
+        + " -o -newer /tmp/.ple_start -type f -print 2>/dev/null | head -40")
   except Exception:
     return None
   if got.get("exit_code") == 9:
