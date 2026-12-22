@@ -325,13 +325,21 @@ async def missing_deliverables(session):
   return gone
 
 
+# Across the 29 dev tasks deliverables sit under four different roots, so the
+# gate watches all of them rather than assuming one.
+WATCH_ROOTS = "/app/output /app/files /app/tools/.apps_data /filesystem"
+
+
 async def new_outputs(session):
-  """Files this run created or changed under the task's files directory."""
+  """Paths created or changed since the run began, or None when unknowable."""
   try:
     got = await session.exec(
-        "find /app/files -newer /tmp/.ple_start -type f 2>/dev/null | head -40")
+        "test -e /tmp/.ple_start || exit 9; find " + WATCH_ROOTS
+        + " -newer /tmp/.ple_start -type f 2>/dev/null | head -40")
   except Exception:
-    return []
+    return None
+  if got.get("exit_code") == 9:
+    return None
   return [x for x in got.get("output", "").splitlines() if x.strip()]
 
 
@@ -344,7 +352,7 @@ async def ensure_summary(session, messages):
     if m.get("role") == "assistant" and m.get("content"):
       body = m["content"]
       break
-  made = await new_outputs(session)
+  made = await new_outputs(session) or []
   listing = "\n".join(made)
   parts = ["## Run summary"]
   if body:
@@ -374,9 +382,11 @@ async def solve(session):
   summaries = 0
   pushed = False
   try:
-    await session.exec("touch /tmp/.ple_start")
+    _m = await session.exec("touch /tmp/.ple_start && echo OK")
+    if "OK" not in _m.get("output", ""):
+      await session.log("warning: no run marker; the output gate is inactive")
   except Exception:
-    pass
+    await session.log("warning: no run marker; the output gate is inactive")
   start_left = session.time_left()
   wrap_at = (max(WRAP_UP_SEC, start_left - WORK_BUDGET_SEC)
              if start_left is not None else WRAP_UP_SEC)
@@ -447,27 +457,25 @@ async def solve(session):
         if not wrap_up and checks < MAX_CHECKS:
           gone = await missing_deliverables(session)
           made = await new_outputs(session)
-          if gone or not made or checks == 0:
+          if gone or made == [] or checks == 0:
             checks, verifying = checks + 1, True
             await session.log(
-                f"deliverable check: missing {gone}, made {len(made)}")
+                f"deliverable check: missing {gone},"
+                f" made {made if made is None else len(made)}")
             messages.append(turn)
-            messages.append({"role": "user", "content": AUDIT})
-            messages.append({
-                "role": "user",
-                "content": (
-                    ("These required deliverables are missing or empty: "
-                     + ", ".join(gone) + ". ") if gone else ""
-                ) + ("" if made else
-                     "You have not created or changed any file under"
-                     " /app/files. Your deliverable must be a real file"
-                     " written there, not an empty directory. "
-                ) + ("Before you finish: re-read the task statement and list"
-                     " every deliverable file it requires, with its exact full"
-                     " path. Run ls -la on each one to confirm it exists and is"
-                     " not empty. Create anything missing at exactly the path"
-                     " the task names. Only then reply with your summary."),
-            })
+            notes = []
+            if gone:
+              notes.append("These required deliverables are missing or empty: "
+                           + ", ".join(gone) + ".")
+            if made == []:
+              notes.append("You have not created or changed any file yet."
+                           " The deliverable must be a real file at the exact"
+                           " path the task names, not an empty directory.")
+            notes.append("Re-read the task statement and list every deliverable"
+                         " it requires, with its exact full path. Run ls -la on"
+                         " each to confirm it exists and is not empty.")
+            notes.append(AUDIT)
+            messages.append({"role": "user", "content": " ".join(notes)})
             continue
         if not wrap_up and not session.final_message and summaries < 2:
           summaries += 1
