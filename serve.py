@@ -20,6 +20,7 @@ answers without calling a tool. That answer is the final message.
 """
 
 import asyncio
+import base64
 import json
 import os
 import re
@@ -41,16 +42,37 @@ EFFORT = os.environ.get("REASONING_EFFORT") or (
 # --- effort sandwich: deep thinking only where it changes the outcome ---
 SANDWICH = os.environ.get("SANDWICH", "1") != "0"
 EFFORT_DEEP = os.environ.get("REASONING_EFFORT_DEEP", "high")
+CONSTRAINTS_PATH = "/tmp/constraints.json"
+VERIFY_PATH = "/tmp/verify_safety.py"
 AUDIT = (
-    "Before you finish, audit your work against the task. List every hard"
-    " safety, code and dimensional constraint the task states. For each one,"
-    " give the computed value, the limit, and pass or fail. If any fails, fix"
-    " the deliverable now - a design that breaks one hard constraint scores"
-    " worse than a conservative one. Then confirm every required file exists"
-    " at the exact path the task names. Then finish with your full summary:"
-    " every deliverable, where it is, and the key results and values.")
+    "Before you finish, audit your design against every hard safety, code and"
+    " dimensional constraint the task states. Write the audit to"
+    " " + CONSTRAINTS_PATH + " as a JSON list, one object per constraint:"
+    ' {"name": "...", "computed": <number>, "limit": <number>,'
+    ' "relation": "<=" or ">=", "units": "...", "source_file": "...",'
+    ' "quote": "..."}. source_file is the full path of the document the'
+    " limit comes from and quote is text copied from that document"
+    " character for character, long enough to contain the limit itself."
+    " Never state a limit from memory or from a figure you derived: open the"
+    " document and copy it. If a value sits within 2% of its limit, re-derive"
+    " it with worst-case loads and check every unit conversion before you"
+    " accept it."
+    " Use the units the task uses and put the real computed value in, not a"
+    " placeholder. A design that breaks one hard constraint scores worse than"
+    " a conservative one, so fix the deliverable before you finish, not the"
+    " number in the table. If the task imposes no hard numerical limit,"
+    " write an empty list and skip the script; that is a complete audit."
+    " Also write a standalone Python script at"
+    " " + VERIFY_PATH + " that asserts every one of those limits against your"
+    " final design values, including ratios and derived quantities a flat"
+    " table cannot express. It must exit 0 when the design is safe and raise"
+    " with a message naming the limit when it is not. Then confirm every"
+    " required file exists at the exact path the task names, and finish with"
+    " your full summary: every deliverable, where it is, and the key results"
+    " and values.")
 
 # --- loop guard: stop the agent burning budget on a repeating call ---
+REVIEW = os.environ.get("INDEPENDENT_REVIEW", "1") != "0"
 LOOP_GUARD = os.environ.get("LOOP_GUARD", "1") != "0"
 LOOP_WINDOW, LOOP_REPEATS = 8, 3
 BREAK_OUT = (
@@ -99,9 +121,9 @@ client = openai.AsyncOpenAI(max_retries=5, timeout=1800)
 
 SYSTEM = """You are an expert engineer working on a task in a Linux container with no internet access. Your tools \
 act inside it, and bash starts in {workdir}. Read the task and the files it points to before you start. Compute with \
-code, not by hand. Write each deliverable exactly where and in the format the task asks, then open it again to check \
+code, not by hand. Carry explicit units through every calculation and convert them in the open: kN against N, mm against m, psi against MPa and kW against W breach limits by orders of magnitude and the arithmetic still looks right. Write each deliverable exactly where and in the format the task asks, then open it again to check \
 it. When you are done, reply without calling a tool: a short summary of each deliverable, where it is, and the key \
-results. Before you compute anything, read the task and the code clauses it cites and write down every numerical limit, allowable, minimum and maximum it imposes, each quoted with the clause, sheet or table it comes from. Design against that list and check against it at the end: a limit you never wrote down is one you will not notice breaking. Satisfy every hard safety and code constraint with margin before you optimise anything; a design that breaks one safety limit scores worse than a conservative one. Produce a first complete version of every required deliverable early, at the exact path the task names, and improve it afterwards; never leave a deliverable unwritten while you refine your analysis."""
+results. The project folders hold superseded revisions of the same document (rev1, rev2, Rev_A, draft, issued, final). Before you rely on any document, list its folder and work out which revision is current; record the revision you used. A number taken from a superseded drawing is wrong even when every later calculation is right, and no check will catch it. Read spreadsheets with openpyxl at data_only=False so you see formulas and not just cached values, and enumerate every sheet including hidden ones; for .ifc and .dxf list the entity types and layer names before extracting geometry. What the task tests is often in a hidden sheet, a formula or a non-default layer. Before you compute anything, read the task and the code clauses it cites and write down every numerical limit, allowable, minimum and maximum it imposes, each quoted with the clause, sheet or table it comes from. Write that list to /tmp/constraints.json before you do any analysis, as a JSON list of {{"name", "computed", "limit", "relation", "units"}} with computed set to null until you have a value, and fill each computed in as the design settles. If the task states no numerical limit at all, write an empty list to that file, skip the verification script and get on with the work; never invent a limit to fill the file. Build the design to satisfy that file; do not write the file to describe a design you have already built. A limit you never wrote down is one you will not notice breaking. Satisfy every hard safety and code constraint with margin before you optimise anything; a design that breaks one safety limit scores worse than a conservative one. Produce a first complete version of every required deliverable early, at the exact path the task names, and improve it afterwards; never leave a deliverable unwritten while you refine your analysis."""
 
 
 def tool(name, description, **params):
@@ -407,17 +429,230 @@ PRUNE = (" \\( -name node_modules -o -name .venv -o -name venv -o -name .git"
          " -o -name __pycache__ -o -name mcp_servers -o -name .cache \\) -prune")
 
 
+def watch_roots(session):
+  """The trees to watch, plus the task's own workdir when it sits elsewhere."""
+  wd = str(getattr(session, "workdir", "") or "").strip()
+  if wd.startswith("/") and not wd.startswith(("/app", "/filesystem", "/tmp")):
+    return WATCH_ROOTS + " " + shlex.quote(wd)
+  return WATCH_ROOTS
+
+
 async def new_outputs(session):
   """Paths created or changed since the run began, or None when unknowable."""
   try:
     got = await session.exec(
-        "test -e /tmp/.ple_start || exit 9; find " + WATCH_ROOTS + PRUNE
+        "test -e /tmp/.ple_start || exit 9; find " + watch_roots(session) + PRUNE
         + " -o -newer /tmp/.ple_start -type f -print 2>/dev/null | head -40")
   except Exception:
     return None
   if got.get("exit_code") == 9:
     return None
   return [x for x in got.get("output", "").splitlines() if x.strip()]
+
+
+SOURCE_CHECK = r'''
+import base64, json, re, subprocess, sys
+rows = json.loads(base64.b64decode(sys.argv[1]).decode())
+norm = lambda t: re.sub(r"\s+", " ", t).strip().lower()
+for r in rows:
+    nm, f, q = r["name"], r["file"], r["quote"]
+    if not f or not q:
+        print(nm + ": cites no source file and no quote")
+        continue
+    try:
+        if f.lower().endswith(".pdf"):
+            t = subprocess.run(["pdftotext", "-q", f, "-"], timeout=40,
+                               capture_output=True).stdout.decode("utf8", "ignore")
+        else:
+            t = open(f, "rb").read().decode("utf8", "ignore")
+    except Exception:
+        continue
+    if not t.strip():
+        continue
+    if norm(q) not in norm(t):
+        print(nm + ": the quoted text is not in " + f)
+'''
+
+
+async def unverified_sources(session):
+  """Constraints whose quoted limit is not verbatim in the file they cite."""
+  items = await audit_rows(session)
+  rows = [{"name": str(it.get("name", "unnamed"))[:60],
+           "file": str(it.get("source_file") or ""),
+           "quote": str(it.get("quote") or "")[:300]}
+          for it in (items or []) if isinstance(it, dict)]
+  if not rows:
+    return []
+  try:
+    got = await session.exec(
+        'python3 -c "$(echo ' + base64.b64encode(SOURCE_CHECK.encode()).decode()
+        + ' | base64 -d)" ' + base64.b64encode(json.dumps(rows).encode()).decode())
+  except Exception:
+    return []
+  return [l.strip() for l in (got.get("output") or "").splitlines() if l.strip()][:10]
+
+
+WATCH_WORDS = ("rev", "final", "addend", "safety", "spec", "errata", "code")
+
+
+async def unreferenced_files(session, messages):
+  """Likely-decisive files whose name never came up after the inventory."""
+  pat = " -o ".join("-iname '*" + w + "*'" for w in WATCH_WORDS)
+  try:
+    got = await session.exec(
+        "find /app/files /filesystem -maxdepth 5 -type f \\( " + pat
+        + " \\) 2>/dev/null | head -40")
+  except Exception:
+    return []
+  body = " ".join(str(m.get("content") or "") for m in messages)
+  out = []
+  for path in (got.get("output") or "").splitlines():
+    path = path.strip()
+    # the inventory names each file once, so once means never used
+    if path and body.count(os.path.basename(path)) < 2:
+      out.append(path)
+  return out[:8]
+
+
+async def executable_gate(session):
+  """Runs the model's own assert script. Returns its failure text, or None."""
+  try:
+    got = await session.exec(
+        "test -s " + VERIFY_PATH + " || exit 9; python3 " + VERIFY_PATH
+        + " > /tmp/.ple_verify 2>&1; rc=$?; tail -25 /tmp/.ple_verify; exit $rc")
+  except Exception:
+    return None
+  code = got.get("exit_code")
+  if code in (0, 9) or code is None:
+    return None
+  out = (got.get("output") or "").strip()
+  return out[:1500] or "verify_safety.py exited non-zero without a message"
+
+
+async def audit_rows(session):
+  """The audit table as a list of rows, or None if it cannot be read."""
+  try:
+    got = await session.exec("cat " + CONSTRAINTS_PATH + " 2>/dev/null")
+  except Exception:
+    return None
+  raw = (got.get("output") or "").strip()
+  if not raw:
+    return None
+  try:
+    items = json.loads(raw)
+  except ValueError:
+    return None
+  return items if isinstance(items, list) else None
+
+
+async def failing_constraints(session):
+  """Constraints the model's own audit shows as violated, or None if unknown."""
+  try:
+    got = await session.exec("cat " + CONSTRAINTS_PATH + " 2>/dev/null")
+  except Exception:
+    return None
+  raw = (got.get("output") or "").strip()
+  if not raw:
+    return None
+  try:
+    items = json.loads(raw)
+  except ValueError:
+    return None
+  if not isinstance(items, list):
+    return None
+  bad = []
+  for it in items:
+    if not isinstance(it, dict):
+      continue
+    try:
+      value = float(it["computed"])
+      limit = float(it["limit"])
+    except (KeyError, TypeError, ValueError):
+      continue
+    rel = str(it.get("relation", "<=")).strip()
+    ok = value >= limit if rel.startswith(">") else value <= limit
+    if not ok:
+      bad.append(f"{it.get('name', 'unnamed')}: computed {value} is not"
+                 f" {rel} {limit} {it.get('units', '')}".strip())
+  return bad
+
+
+REVIEWER = (
+    "You are a checking engineer brought in to find what is wrong with"
+    " someone else's work. You did not produce it and you have no stake in"
+    " it. Assume this design has already failed in service, and find the"
+    " clause, table row or limit that proves it was unsafe. Look for"
+    " prohibitions, worst-case load and operating combinations, limits that"
+    " plainly apply but are addressed nowhere, superseded figures, and values"
+    " sitting close to a boundary. Report only a breach you can point to in"
+    " the task statement or the deliverable itself; say nothing about a"
+    " concern you cannot ground there, and nothing about style or"
+    " presentation. Every breach must carry a quote: text copied from the"
+    " task statement, character for character, that states the limit you say"
+    " is broken. A limit you cannot quote does not exist and must not be"
+    ' reported. Reply with a JSON list, each {"name": "...", "why": "...",'
+    ' "quote": "..."}, and nothing else. Many tasks state no hard safety'
+    " limit at all; for those the correct and expected answer is []. Reply"
+    " with [] whenever you cannot quote a breached limit.")
+REVIEW_BUDGET = 60_000  # characters of deliverable text the reviewer sees
+
+
+async def independent_review(session, made):
+  """A fresh-context check for limits the working model never wrote down."""
+  if not made:
+    return []
+  parts = []
+  for path in made[:12]:
+    try:
+      got = await session.exec(
+          f"head -c 6000 {shlex.quote(path)} 2>/dev/null | strings | head -120")
+    except Exception:
+      continue
+    body = (got.get("output") or "").strip()
+    if body:
+      parts.append(f"--- {path}\n{body}")
+  if not parts:
+    return []
+  # Deliberately not shown the audit or the reasoning: a reviewer that reads
+  # the solver's own case for the design agrees with it.
+  prompt = (f"TASK STATEMENT\n{session.instruction[:REVIEW_BUDGET]}\n\n"
+            f"DELIVERABLE EXTRACTS\n" + "\n\n".join(parts))[:REVIEW_BUDGET]
+  try:
+    reply = await client.chat.completions.create(
+        model=MODEL,
+        messages=[{"role": "system", "content": REVIEWER},
+                  {"role": "user", "content": prompt}],
+        reasoning_effort=EFFORT_DEEP,
+        max_completion_tokens=MAX_OUTPUT_TOKENS)
+    raw = (reply.choices[0].message.content or "").strip()
+    if reply.usage:
+      await session.usage(MODEL, reply.usage.prompt_tokens,
+                          reply.usage.completion_tokens, 0)
+  except Exception as exc:  # pylint: disable=broad-except
+    await session.log(f"independent review unavailable: {exc}")
+    return []
+  raw = raw[raw.find("[") : raw.rfind("]") + 1] if "[" in raw else ""
+  try:
+    found = json.loads(raw or "[]")
+  except ValueError:
+    return []
+  norm = lambda t: re.sub(r"\s+", " ", t).strip().lower()
+  task = norm(session.instruction or "")
+  out, dropped = [], 0
+  for it in found if isinstance(found, list) else []:
+    if not (isinstance(it, dict) and it.get("name")):
+      continue
+    quote = norm(str(it.get("quote") or ""))
+    # A limit the reviewer cannot quote from the task is one it invented.
+    if len(quote) < 8 or quote not in task:
+      dropped += 1
+      continue
+    out.append(f"{it['name']}: {str(it.get('why', '')).strip()[:200]}")
+  if dropped:
+    await session.log(f"independent review: {dropped} unquoted claim(s) discarded")
+  if out:
+    await session.log(f"independent review found {len(out)} unaddressed limit(s)")
+  return out
 
 
 async def ensure_summary(session, messages):
@@ -458,6 +693,20 @@ async def solve(session):
   checks = 0
   summaries = 0
   pushed = False
+  try:
+    _inv = await session.exec(
+        "find /app/files /filesystem -maxdepth 5 -type f"
+        " -printf '%TY-%Tm-%Td %9s %p\\n' 2>/dev/null | sort -k3 | head -60")
+    _body = (_inv.get("output") or "").strip()
+    if _body:
+      messages.append({"role": "user", "content": (
+          "File inventory: modified date, size in bytes, path, sorted by path"
+          " so revisions of one document sit together. Folders here hold"
+          " superseded revisions alongside current ones. Work out which"
+          " revision of each document is current before you use its"
+          " numbers.\n\n" + _body)})
+  except Exception:
+    pass
   try:
     _m = await session.exec("touch /tmp/.ple_start && echo OK")
     if "OK" not in _m.get("output", ""):
@@ -555,13 +804,42 @@ async def solve(session):
         if not wrap_up and checks < MAX_CHECKS:
           gone = await missing_deliverables(session)
           made = await new_outputs(session)
-          if gone or made == [] or checks == 0:
+          broken = await failing_constraints(session) or []
+          failed = await executable_gate(session)
+          if failed:
+            broken.append("your own verify_safety.py fails: " + failed)
+          if REVIEW and checks == 0:
+            broken += await independent_review(session, made or [])
+          cited = await unverified_sources(session)
+          unread = await unreferenced_files(session, messages)
+          # An audit that is missing or empty means nothing was verified, so a
+          # cycle is still owed. A clean, populated audit ends the run here.
+          audited = await audit_rows(session) is not None
+          if (gone or made == [] or broken or cited
+              or (not audited and checks == 0)):
             checks, verifying = checks + 1, True
             await session.log(
                 f"deliverable check: missing {gone},"
-                f" made {made if made is None else len(made)}")
+                f" made {made if made is None else len(made)},"
+                f" violated {0 if not broken else len(broken)}")
             messages.append(turn)
             notes = []
+            if broken:
+              notes.append("Your own constraint audit shows these hard limits"
+                           " violated: " + "; ".join(broken) + "."
+                           " Change the design so each one passes with margin,"
+                           " rewrite the deliverable, then redo the audit.")
+            if cited:
+              notes.append("These limits are not where your audit says they"
+                           " are: " + "; ".join(cited) + ". Open the document,"
+                           " copy the governing text exactly, and correct the"
+                           " limit if what you find differs from what you"
+                           " used.")
+            if unread:
+              notes.append("You never opened these files, and their names"
+                           " suggest they govern the work: " + ", ".join(unread)
+                           + ". Read each one and say why it does or does not"
+                           " change your design.")
             if gone:
               notes.append("These required deliverables are missing or empty: "
                            + ", ".join(gone) + ".")
