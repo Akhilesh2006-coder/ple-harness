@@ -12,3 +12,5 @@ env:
   KEEPER: "1"
   FORMATS: "1"
   TEMPLATE_CHECK: "1"
+  CLASH_CHECK: "1"
+  VISION: "1"
