@@ -48,6 +48,9 @@ VERIFY = on("VERIFY")  # no finish on claimed results: they are measured
 REVIEWER = on("REVIEWER")  # a second reader looks for what the draft missed
 REGISTER = on("REGISTER")  # a scored requirement list is compared with its sources
 VALUES = on("VALUES")  # REGISTER also compares each value with its clause
+TEMPLATE_CHECK = on("TEMPLATE_CHECK")  # outputs follow the supplied templates
+CLASH_CHECK = on("CLASH_CHECK")  # IFC solids are tested for overlap
+ROUND_SEC = 300  # working time credited once to each round of those two
 SHELL_TEXT = on("SHELL_TEXT")  # "$395,000" survives bash
 CLAIMS = on("CLAIMS")  # VERIFY that reads the numbers; turns VERIFY on
 VERIFY = VERIFY or CLAIMS
@@ -59,6 +62,10 @@ if VERIFY:
   import verify  # pylint: disable=g-import-not-at-top
 if CLAIMS:
   import claims  # pylint: disable=g-import-not-at-top
+if TEMPLATE_CHECK:
+  import shapes  # pylint: disable=g-import-not-at-top
+if CLASH_CHECK:
+  import clashes  # pylint: disable=g-import-not-at-top
 if SHELL_TEXT:
   import shelltext  # pylint: disable=g-import-not-at-top
 if INDEX or REVIEWER or REGISTER or CLAIMS:
@@ -621,6 +628,24 @@ async def finish_outputs(session, outputs):
     return outputs.notes
 
 
+async def inspect(session, inspectors):
+  """Text of the first check that fails and has rounds left, or ""."""
+  made = await new_outputs(session)
+  for module, one in inspectors:
+    if one.rounds > module.ROUNDS:
+      continue
+    try:
+      lines = await one.look(made)
+    except (taskbridge.TaskError, RuntimeError, ValueError, OSError) as exc:
+      await session.log(f"{type(one).__name__}: look failed: {exc}"[:300])
+      continue
+    one.rounds += bool(lines)
+    if lines and one.rounds <= module.ROUNDS:
+      return module.message(lines)
+    # clean, or out of rounds: that look was only to record how it ended
+  return ""
+
+
 async def second_look(session, desk, listed, library, meter, messages, final,
                       made, wrap_at):
   """REVIEWER's and REGISTER's points on finished files, as one text.
@@ -757,6 +782,16 @@ async def work(session, outputs=None, eyes=None, index=None, listed=None,
       await outputs.start()
     except (taskbridge.TaskError, RuntimeError, ValueError) as exc:
       await session.log(f"keeper: not available: {exc}")
+  inspectors = []
+  if TEMPLATE_CHECK:
+    inspectors.append((shapes, shapes.Templates(session, watch_roots(session))))
+  if CLASH_CHECK:
+    inspectors.append((clashes, clashes.Clashes(session, watch_roots(session))))
+  for _, one in inspectors:
+    try:
+      await one.start()
+    except (taskbridge.TaskError, RuntimeError, ValueError, OSError) as exc:
+      await session.log(f"{type(one).__name__}: not available: {exc}")
   meter = Meter() if BUDGET else None
   start_left = session.time_left()
   # Seconds lost to an unreachable endpoint. The work budget is wall-clock, so
@@ -793,6 +828,14 @@ async def work(session, outputs=None, eyes=None, index=None, listed=None,
       wrap_at = max(WRAP_UP_SEC, start_left - WORK_BUDGET_SEC - stalled)
       wrap_up = left < wrap_at
       await session.log("nothing delivered at wrap-up; budget extended once")
+    if (wrap_up and inspectors and start_left is not None and left is not None
+        and left > WRAP_UP_SEC + ROUND_SEC and WRAP_UP not in messages):
+      findings = await inspect(session, inspectors)
+      if findings:
+        stalled += ROUND_SEC + max(0, wrap_at - left)
+        messages.append({"role": "user", "content": findings})
+        await session.log("time is up but a check failed; one more round")
+        continue
     if tally and wrap_up:
       tally.timed_out = True
     effort_now = (EFFORT_DEEP if SANDWICH and (turns == 0 or verifying)
@@ -923,6 +966,12 @@ async def work(session, outputs=None, eyes=None, index=None, listed=None,
       continue
     if wrap_up or not message.tool_calls:
       if wrap_up or (message.content and not cut) or nudges == MAX_NUDGES:
+        if inspectors and not wrap_up:
+          findings = await inspect(session, inspectors)
+          if findings:
+            stalled += ROUND_SEC
+            messages += [turn, {"role": "user", "content": findings}]
+            continue
         # one more when the list has still to be looked at for lost rows
         if not wrap_up and checks < MAX_CHECKS + bool(roll and roll.before):
           gone, gaps = None, []
