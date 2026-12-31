@@ -11,3 +11,4 @@ env:
   STOP_GUARD: "1"
   KEEPER: "1"
   FORMATS: "1"
+  TEMPLATE_CHECK: "1"

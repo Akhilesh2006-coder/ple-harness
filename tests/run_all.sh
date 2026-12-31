@@ -8,6 +8,7 @@ go index test_phase4.py &
 go verify test_verify.py &
 go review test_phase5.py &
 go checks test_checks.py &
+go shapes test_shapes.py &
 wait; bad=0
 for f in "$O"/*.rc; do n=${f%.rc}; echo "$(basename "$n"): $(grep -E '^Ran' "$n") $(tail -n1 "$n")"
   [ "$(cat "$f")" = 0 ] || { bad=1; tail -n 60 "$n"; }; done
