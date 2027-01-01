@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-01T20:08:13Z",
+  "created": "2027-01-01T21:08:37Z",
   "harness": {
     "name": "minimal",
     "model_api": "google-cloud/gemini-4-neon",
@@ -678,16 +678,86 @@
       "skipped": []
     },
     "division-26-specifications": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "bridge-p2-division-26-specifications-20270101-195913",
       "trial": "division-26-specifications__JHchJ6W",
       "ended": "ok",
       "reward": 0.187519,
       "tree": "a627681dfd36d53a32e51c3d2174c31cc81d96abe4333fd592e2e036f90f23e0",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/final_batch4__electrical_task8_electrical_specs__blind/output/submission.zip": "3b32628db6b861afda47eb5571d100b2d4a87299"
       },
       "final_message": "b169cfeb4fe1f4cce47e7392907b9a6f0c2562ee",
+      "deleted": [],
+      "skipped": []
+    },
+    "solar-supplemental-review": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "bridge-p2-solar-supplemental-review-20270101-200519",
+      "trial": "solar-supplemental-review__5qh4h7X",
+      "ended": "ok",
+      "reward": 0.207792,
+      "tree": "a627681dfd36d53a32e51c3d2174c31cc81d96abe4333fd592e2e036f90f23e0",
+      "files": {
+        "filesystem/Bramwick_Commons_Screen_Memo.docx": "02b6fa83152ec4370f577ace937c730d968f1be3"
+      },
+      "final_message": "605a97f5f77c75764984737d0c4928cb20e827cc",
+      "deleted": [],
+      "skipped": []
+    },
+    "wind-diaphragm-shear": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "bridge-p2-wind-diaphragm-shear-20270101-200820",
+      "trial": "wind-diaphragm-shear__hWgHoXM",
+      "ended": "ok",
+      "reward": 0.138095,
+      "tree": "a627681dfd36d53a32e51c3d2174c31cc81d96abe4333fd592e2e036f90f23e0",
+      "files": {
+        "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "e6c168a779197e3fa0ed65a63dbcd6740b99f142"
+      },
+      "final_message": "3e6e262392aec34150e870720a739b8c68cbacfd",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-hall-device-takeoff": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "bridge-p2-data-hall-device-takeoff-20270101-201447",
+      "trial": "data-hall-device-takeoff__Nyu9gdP",
+      "ended": "ok",
+      "reward": 0.208696,
+      "tree": "a627681dfd36d53a32e51c3d2174c31cc81d96abe4333fd592e2e036f90f23e0",
+      "files": {
+        "filesystem/final_batch4__electrical_task17_ec_0205_d100__blind/output/submission.zip": "f799bd565d80e396bde534d49df876b7ac3b08d7"
+      },
+      "final_message": "033239f1986261859d20b58e2747db0103775ce0",
+      "deleted": [],
+      "skipped": []
+    },
+    "shoring-design-verification": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "bridge-p2-shoring-design-verification-20270101-205835",
+      "trial": "shoring-design-verification__ZJftFPi",
+      "ended": "ok",
+      "reward": 0.385246,
+      "tree": "a627681dfd36d53a32e51c3d2174c31cc81d96abe4333fd592e2e036f90f23e0",
+      "files": {
+        "filesystem/Thelbridge_Verification_Memo_Item048_BlockB.docx": "49974014abaf94e4e16c600b15d92def4327f1ce"
+      },
+      "final_message": "599b7e1609bc8d2b81ff67df3e37b456d387ec6e",
+      "deleted": [],
+      "skipped": []
+    },
+    "fill-compaction-acceptance": {
+      "run": "bridge-p2-fill-compaction-acceptance-20270101-205815",
+      "trial": "fill-compaction-acceptance__dUAXx9V",
+      "ended": "ok",
+      "reward": 0.240741,
+      "tree": "a627681dfd36d53a32e51c3d2174c31cc81d96abe4333fd592e2e036f90f23e0",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/Thelbridge_Materials_Acceptance_Fill_Compaction_2026-0708.docx": "3088e39ff8ba62a4da16587e99a939d2ca44f9a1"
+      },
+      "final_message": "1e349b4faafab0f0437b4e907945a05f7da01f0f",
       "deleted": [],
       "skipped": []
     }
