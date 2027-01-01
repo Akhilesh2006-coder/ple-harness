@@ -14,3 +14,4 @@ env:
   TEMPLATE_CHECK: "1"
   CLASH_CHECK: "1"
   VISION: "1"
+  INDEX: "0"
