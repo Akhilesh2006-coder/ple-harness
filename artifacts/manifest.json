@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-01T19:39:41Z",
+  "created": "2027-01-01T20:08:13Z",
   "harness": {
     "name": "minimal",
     "model_api": "google-cloud/gemini-4-neon",
@@ -608,16 +608,86 @@
       "skipped": []
     },
     "foundation-strategy": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "bridge-p2-foundation-strategy-20270101-192840",
       "trial": "foundation-strategy__sCJXm7S",
       "ended": "ok",
       "reward": 0.49375,
       "tree": "a627681dfd36d53a32e51c3d2174c31cc81d96abe4333fd592e2e036f90f23e0",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/dc_structural__foundation_strategy__blind/output/submission.zip": "1d7062014f9b4acc9119df836e44c40c615a1e70"
       },
       "final_message": "6af15db9e35f03ad5550775dc4ee292d9fcb848d",
+      "deleted": [],
+      "skipped": []
+    },
+    "cooling-water-flush-plan": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "bridge-p2-cooling-water-flush-plan-20270101-193726",
+      "trial": "cooling-water-flush-plan__yVHVohp",
+      "ended": "ok",
+      "reward": 0.316667,
+      "tree": "a627681dfd36d53a32e51c3d2174c31cc81d96abe4333fd592e2e036f90f23e0",
+      "files": {
+        "filesystem/final_batch4__mechanical_task5_pcw_flush_mop__blind/output/submission.zip": "6ec22323c24c3a1773d99e806af18b61f5fd2800"
+      },
+      "final_message": "e22cdff04d7b501f8b0b7140f2748075d65a718b",
+      "deleted": [],
+      "skipped": []
+    },
+    "mv-conveyance-study": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "bridge-p2-mv-conveyance-study-20270101-193947",
+      "trial": "mv-conveyance-study__BAYcJGD",
+      "ended": "ok",
+      "reward": 0.298189,
+      "tree": "a627681dfd36d53a32e51c3d2174c31cc81d96abe4333fd592e2e036f90f23e0",
+      "files": {
+        "filesystem/final_batch4__electrical_task12_conveyance_study__blind/output/submission.zip": "ecd2e16aac196933fabd302aecbcf017f0f5fce1"
+      },
+      "final_message": "442a411b52b50298be1441cff8e824cbb0831bbb",
+      "deleted": [],
+      "skipped": []
+    },
+    "eor-review-corrections": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "bridge-p2-eor-review-corrections-20270101-194903",
+      "trial": "eor-review-corrections__5vyxqtb",
+      "ended": "ok",
+      "reward": 0.280784,
+      "tree": "a627681dfd36d53a32e51c3d2174c31cc81d96abe4333fd592e2e036f90f23e0",
+      "files": {
+        "filesystem/dc_structural__eor_revision__blind/output/submission.zip": "3b2eea2c6e0110dacd3d1a4bb8180610ca299ee0"
+      },
+      "final_message": "da1ecd69bd8712931aeafb601dc487a46cd8ea89",
+      "deleted": [],
+      "skipped": []
+    },
+    "roof-deck-design": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "bridge-p2-roof-deck-design-20270101-195339",
+      "trial": "roof-deck-design__zgeiFRM",
+      "ended": "ok",
+      "reward": 0.242857,
+      "tree": "a627681dfd36d53a32e51c3d2174c31cc81d96abe4333fd592e2e036f90f23e0",
+      "files": {
+        "filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip": "299135dc7f5523e176e989907a3fad0ca0df8ae3"
+      },
+      "final_message": "80040cc47f4ea968f4436165e875931bb191937d",
+      "deleted": [],
+      "skipped": []
+    },
+    "division-26-specifications": {
+      "run": "bridge-p2-division-26-specifications-20270101-195913",
+      "trial": "division-26-specifications__JHchJ6W",
+      "ended": "ok",
+      "reward": 0.187519,
+      "tree": "a627681dfd36d53a32e51c3d2174c31cc81d96abe4333fd592e2e036f90f23e0",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__electrical_task8_electrical_specs__blind/output/submission.zip": "3b32628db6b861afda47eb5571d100b2d4a87299"
+      },
+      "final_message": "b169cfeb4fe1f4cce47e7392907b9a6f0c2562ee",
       "deleted": [],
       "skipped": []
     }
