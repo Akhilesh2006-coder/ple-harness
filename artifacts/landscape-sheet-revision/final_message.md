@@ -1,0 +1,34 @@
+### 1. Deliverable Verification
+
+The task requires one deliverable saved under `output/`:
+- **Required Deliverable:** One memorandum to Callaway Land Partners for Max Braddock's signature, dated **10/31/2026**, checking Garrett Nokes's L-4 street tree revision against the current landscape sheets and resubmittal tracker, stating whether Sundial can commit to the 11/30/2026 resubmittal date on this revision, and detailing what must happen first.
+- **Exact Path:** `output/DSR_Ph3_Landscape_Resubmittal_Memo_10312026.docx`
+- **File Check (`ls -la output/`):** Exists, non-empty (`43,812 bytes`, valid `.docx` with 35 paragraphs and 4 structured tables).
+
+---
+
+### 2. Audit Against Hard Regulatory, Code, Dimensional & Schedule Constraints
+
+| Constraint / Clause | Computed / Current Value | Required Limit / Standard | Status |
+|---|---|---|---|
+| **Street Frontage Tree Count** — Title 30 sec. 30.64.030(k); CCPW Comment L-4; CP-PW-GM-2025-04 Sec. 2 | 58 street trees shown across 4,160 lf (Windmill Ln. 34, Interior Collector 16, Rainbow Blvd. 8); **74 total trees** | **208 street trees** (1 tree / 20 lf: Windmill 128, Collector 59, Rainbow 21) -> **+150 trees required** (**224 total**) | **FAIL** on current sheets; addressed in memo |
+| **15-Year Shade Coverage Target** — CP-PW-GM-2025-04 Sec. 3 & 6 | No Shade Coverage Exhibit in 08/21 submittal | **30% streetscape shade coverage** at 15-year canopy + Shade Coverage Exhibit | **FAIL** (missing exhibit); flagged as required before resubmittal |
+| **Annual Irrigation Demand** — TM Condition 28; CCPW Comment L-4; SNWA Guidance | Baseline: **3.28 ac-ft/yr** (3.287 unrounded). Scenario A (L-4 only, +150 trees): **4.21 ac-ft/yr** (+0.92 ac-ft/yr / +300,000 gal/yr). Scenario B (L-4 + 18,400 sf turf converted): **2.31 ac-ft/yr** (-0.98 ac-ft/yr) | Updated Irrigation Demand Worksheet matching revised plant palette required prior to approval | **PASS** (computed & reconciled in memo) |
+| **Nonfunctional Turf Prohibition (Parcel A / Parcel D)** — AB 356; SNWA Bulletin WRC-2024-07 Sec. 1–3; Title 30 sec. 30.64.030(j); CCPW L-2 & L-3 | 18,400 sf cool-season passive turf on HOA common-area park; **0 sf** in designated play area with amenities (VE cut); counsel claims SFR exemption | SFR carve-out is **lot-based, not project-based**; HOA parks not exempt. Must meet Sec. 3.1 (Playground w/ slides, swings, climbing structures) or Sec. 3.2 (≥1,500 sf & ≥30 ft organized athletic) or convert by **12/31/2026**. Cannot be waived via sec. 30.64.050 | **FAIL** on counsel's memo path; flagged as hard blocker |
+| **Turf Curb Setback & Plant Schedule Reconciliation** — Title 30 sec. 30.64.030(j); CCPW L-1, L-5, L-6 | L-1 through L-4 unsigned; L-2 lacks curb setback dimension; L-1 schedule ≠ L-2/L-3 graphic counts | Signed/sealed by NV PLA; **≥10 ft** turf setback dimensioned; schedule reconciled | **FAIL** on current sheets; flagged as required |
+| **Significant Change / Enterprise TAB Design Review** — TM-22-500041 Condition 14; CCPW Advisory A-3; Enterprise TAB Calendar | Memo date **10/31/2026**; 11/18/2026 TAB 21-day cutoff was **10/28/2026** (missed by 3 days) | Public hearing before Enterprise TAB + Planning Commission for significant common-area landscape changes; next TAB **12/16/2026** (cutoff **11/25/2026**) | **FAIL** for 11/18 TAB; flagged as schedule blocker |
+| **CCPW Second-Round Review Turnaround vs. Recordation & NRS 278.360 Clock** — CCPW 10/09 Letter p. 5; TM-22-500041; NRS 278.360 | 11/30/2026 resubmittal + **20 business days** review = **~12/28/2026**; Phase 1/2 recorded 12/23/2024 (Bk 175, Pg 60) -> 2-yr successive-map deadline **12/23/2026** | Target recordation **12/18/2026** (only 14 business days from 11/30); statutory presentation deadline **12/23/2026** (extension only filed *after* expiration) | **FAIL** for 11/30 resubmittal holding 12/18 or 12/23; flagged in memo |
+| **Utility Capacity Confirmations** — TM Conditions 21–22; CCPW U-2 | Water Will-Serve (LVVWD-WS-2026-3341, 07/22/2026) valid to **07/22/2028** (**PASS**). Sewer Capacity Confirmation (CCWRD-SCC-2025-1187, 09/30/2025) expired **09/30/2026** | Both letters must be current at plan approval / final map recordation | **FAIL** (Sewer expired 09/30/2026); flagged for immediate re-application |
+| **Other Open Binding Tracker Items** — CCPW F-1, U-1/U-5/M-2/M-4/A-1, G-8, M-5 | F-1 CCFD permanent second access open (Ph 2 temp access relinquished per FPB-2023-0417); north-boundary dry utility easement survey check open; NDEP NVR100000 Ph 1–2 NOT filed 03/24/2025 (G-8); Callaway signatory open (M-5); Title Report SBT-2026-04188 valid to 01/01/2027 (within 6-mo limit) | All binding comments must close prior to approval | **FAIL** (open items); sequenced in action plan |
+
+---
+
+### 3. Final Summary
+
+- **Deliverable:** `output/DSR_Ph3_Landscape_Resubmittal_Memo_10312026.docx` (dated October 31, 2026, from Max Braddock to Garrett Nokes, ready for signature).
+- **Bottom-Line Conclusion:** Sundial **cannot commit to a 11/30/2026 resubmittal** on a clerical-redline-only L-4 revision, and a 11/30/2026 resubmittal **cannot hold the 12/18/2026 recordation target** (or the **12/23/2026** NRS 278.360 statutory deadline) given CCPW's 20-business-day second-round review turnaround.
+- **Key Values:**
+  - Street trees: **58 shown vs. 208 required (+150 shortfall)** across 4,160 lf (total trees: 74 → **224**).
+  - Annual irrigation demand: **3.28 ac-ft/yr** baseline → **4.21 ac-ft/yr** (+0.92 ac-ft/yr) with L-4 trees only → **2.31 ac-ft/yr** (-0.98 ac-ft/yr net) if Parcel A's 18,400 sf of nonfunctional turf is converted to drip desert planting (~$52,440 at $2.85/sf).
+  - Statutory / agency dates: CCWRD sewer confirmation expired **09/30/2026**; 11/18 TAB cutoff passed **10/28/2026** (next TAB **12/16/2026**, cutoff **11/25/2026**); NRS 278.360 deadline **12/23/2026**; AB 356 turf compliance deadline **12/31/2026**.
+- **Required First Steps:** (1) Callaway decision on Parcel A park program by **11/04** (restore bordered playground amenities to qualify play-area turf under SNWA Sec. 3.1 or convert all 18,400 sf turf to desert planting); (2) written outreach to Odette Marchetti (Comprehensive Planning) by **11/04** on the 12/23/2026 map clock and Condition 14 / TAB applicability; (3) immediate CCWRD sewer re-application (U-2), CCFD call on F-1, north-boundary easement survey reconciliation, and NDEP NOI / signatory confirmation by **11/06**; (4) HOA outreach ahead of the 11/18 TAB meeting and formal schedule reset (including preparing an NRS 278.360 post-expiration extension application if TAB/CCWRD pushes approval past 12/23/2026).
