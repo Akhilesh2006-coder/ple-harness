@@ -1,0 +1,28 @@
+### 1. Required Deliverable & File Verification
+The task requires one deliverable:
+- **`/filesystem/Memo_to_Callaway_Spillway_2026-10-31.docx`**
+  - Verified via `ls -la`: `-rw-r--r-- 1 gemini gemini 46098 Jan 2 05:23 /filesystem/Memo_to_Callaway_Spillway_2026-10-31.docx` (exists, non-empty, 5 formatted pages visually verified).
+
+---
+
+### 2. Audit of Hard Safety, Code, and Dimensional Constraints
+
+| Hard Constraint & Source Record | Governing Limit / Criterion | As-Drawn Value (Sheet C-9) | Revised Value (Committed Disposition) | Status |
+|---|---|---|---|---|
+| **100-Yr Detention Storage Allocation** (`DSR_Master_Drainage_Study.pdf` Table 4-1; `FCD_MDS_Acceptance_Letter.pdf` p. 1) | `≥ 6.4 ac-ft` for Phase 3 (`40.0 ac`, `42%` impervious) | `6.401475 ac-ft` below `2,857.91 ft` | `6.401475 ac-ft` below `2,857.91 ft` (unchanged) | **PASS** |
+| **Shared Outfall Cap (Full 140 ac Site)** (`DSR_Master_Drainage_Study.pdf` §5.2; `FCD_MDS_Acceptance_Letter.pdf` p. 2) | `Q100 ≤ 78 cfs` (Phase 3 routed outflow `27.9 cfs`; no phase-specific cap) | `27.9 cfs` at `2,857.91 ft` | `27.9 cfs` at `2,857.91 ft` (unchanged; `DSR_Ph3_Detention_Calc_prelim.xlsx` `6.0 cfs` / `8.1 ac-ft` quarantined) | **PASS** |
+| **Minimum Freeboard Above 100-Yr WSEL** (`CC-PW_Ph2_Comments_1st_2nd.pdf` Comment G-3; CCRFCD HCDDM; Sheet C-9 Basin Notes) | `≥ 1.0 ft` above 100-yr WSEL (`2,857.91 ft`), dimensioned | `1.29 ft` (`2,859.20 ft − 2,857.91 ft`), undimensioned | **`1.79 ft`** (`2,859.70 ft − 2,857.91 ft`), dimensioned on plan & section | **PASS** |
+| **Emergency Spillway Capacity (Plugged Principal Outlet)** (`CC-PW_1stReview_Comments_10092026.pdf` G-4; CCRFCD HCDDM; `DSR_Master_Drainage_Study.pdf` App. C-2 & D-1; `DSR_Ph3_Hydrology_Worksheet.xlsx`) | Convey `Q100 = 88.4 cfs` below top of berm without overtopping | `30.454425 cfs` ($C = 2.60$) to `35.139721 cfs` ($C = 3.00$) at `H = 0.70 ft` (**FAIL** — overtops berm by `0.594794 ft`–`0.724402 ft`) | **`88.4 cfs`** at `L = 60 ft`, `C = 2.60`, `H = 0.684781 ft`, emergency WSEL **`2,859.184781 ft`** | **PASS** |
+| **Residual Freeboard Above Emergency Spillway WSEL** (CCRFCD HCDDM embankment protection) | Positive residual freeboard below top of berm (`≥ 0.50 ft` target) | `-0.724402 ft` to `-0.594794 ft` (**FAIL** — overtops) | **`0.515219 ft` (`0.52 ft`)** below `2,859.70 ft` top of berm | **PASS** |
+| **Internal Arithmetic Consistency on Sheet C-9** (`DSR_Ph3_Improvement_Plans_C1-C9.pdf`, Sheet C-9) | Crest elevation minus 100-yr WSEL must match across all notes/details | Detail 4/C-9 says `0.71 ft`; Basin Notes say `0.60 ft`; actual is `0.59 ft` (**FAIL**) | Reconciled everywhere to **`0.59 ft`** (`2,858.50 ft − 2,857.91 ft`) and **`1.20 ft`** below `2,859.70 ft` berm | **PASS** |
+| **Downstream Rip-Rap Apron Extent** (`CC-PW_1stReview_Comments_10092026.pdf` G-4; Sheet C-6 Note 5 / CCUSD SD-402) | Must cover full `3H:1V` exterior slope (`16.50 ft` horiz. / `17.392527 ft` slope length for `5.50 ft` drop) + stilling length | `15 ft × 20 ft` (**FAIL** — ends short of embankment toe) | **`60 ft` wide × `≥ 26.50 ft` horiz.** (`16.50 ft` slope run + `10.00 ft` level stilling apron + `3.0 ft` cutoff trench), `D50 = 12 in.`, `24 in.` thick per SD-402 | **PASS** |
+| **Master Drainage Study Amendment Avoidance** (`FCD_MDS_Acceptance_Letter.pdf` p. 2; `DSR_Master_Drainage_Study.pdf` §§4.4, 7.3) | No changes to `6.4 ac-ft` allocation, `40.0 ac` area, `42%` impervious, basin location, or `78 cfs` outfall cap | N/A | All revisions occur at/above `2,858.50 ft` crest; `DSR_Ph3_Detention_Calc_prelim.xlsx` quarantined | **PASS** |
+
+---
+
+### 3. Final Summary
+- **Deliverable & Path:** `/filesystem/Memo_to_Callaway_Spillway_2026-10-31.docx` (Memo from Max Braddock, PM, Sundial Engineering & Survey, to Garrett Nokes, VP Land Development, Callaway Land Partners, dated October 31, 2026).
+- **Disposition 1 (Sheet C-9 Today):** **NO** — Sheet C-9 as drawn does not hold up and cannot answer Comment G-4 due to weir capacity failure (`30.454425`–`35.139721 cfs` vs. `88.4 cfs`), missing sizing calculations, conflicting crest-to-WSEL notes (`0.71 ft` vs. `0.60 ft` vs. actual `0.59 ft`), and an undersized `15 ft` apron (`< 16.50 ft` embankment run).
+- **Disposition 2 (MDS Amendment):** **NO** — Revising the spillway above `2,857.91 ft` does not trigger an MDS amendment, provided `DSR_Ph3_Detention_Calc_prelim.xlsx` (`8.1 ac-ft`, `65%` impervious, `6.0 cfs` release) is quarantined and all G-4 calculations rely strictly on MDS Rev. 1 (02/2022) and `DSR_Ph3_Hydrology_Worksheet.xlsx` (07/2026).
+- **Disposition 3 (Revised Sheet C-9 Detail & Basin Notes):** Keep crest at `2,858.50 ft`, widen weir to `60 ft`, raise berm to `2,859.70 ft` (`H = 0.684781 ft`, emergency WSEL `2,859.184781 ft`, `1.79 ft` 100-yr freeboard, `0.515219 ft` emergency residual freeboard), extend the SD-402 grouted rip-rap apron (`D50 = 12 in.`, `24 in.` thick) to `≥ 26.50 ft` horizontal with a `3.0 ft` cutoff trench, add a dimensioned longitudinal spillway section, and update Basin Notes and the Storage Summary Table.
+- **Disposition 4 (Downstream Overflow Path):** Overflow exits the east berm at `2,853.00 ft` into the HOA **Common-Area Parcel "E"** open swale and discharges overland to the **Windmill Lane gutter line** (not the `30 in.` RCP shared outfall stub). Revised Sheets C-6 and C-9 must dimension the swale, verify Windmill Lane gutter conveyance with Comment G-6, and dimension separation from the `15 ft` east-berm maintenance access ramp.
