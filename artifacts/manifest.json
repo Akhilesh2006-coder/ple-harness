@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2027-01-02T05:26:06Z",
+  "created": "2027-01-02T09:22:22Z",
   "harness": {
     "name": "minimal",
     "model_api": "google-cloud/gemini-4-neon",
@@ -832,16 +832,45 @@
       "skipped": []
     },
     "emergency-spillway-check": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "bridge-p2-emergency-spillway-check-20270102-051755",
       "trial": "emergency-spillway-check__DiUyWmC",
       "ended": "ok",
       "reward": 0.378378,
       "tree": "a627681dfd36d53a32e51c3d2174c31cc81d96abe4333fd592e2e036f90f23e0",
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/Memo_to_Callaway_Spillway_2026-10-31.docx": "2c668f0c2d0d18e2b641016631d51e40b96422be"
       },
       "final_message": "45e01ac1537816d27edc21181cf1ac4b15dbf519",
+      "deleted": [],
+      "skipped": []
+    },
+    "engineers-estimate-check": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "bridge-p2-engineers-estimate-check-20270102-071508",
+      "trial": "engineers-estimate-check__tZAMNEn",
+      "ended": "ok",
+      "reward": 0.565217,
+      "tree": "a627681dfd36d53a32e51c3d2174c31cc81d96abe4333fd592e2e036f90f23e0",
+      "files": {
+        "app/tools/.apps_data/.coordinator/config/config.json": "f7b7354d29a0cf2c3ed1d97a7e92fc3782b2c6eb",
+        "filesystem/Correspondence/Client/Memo_to_Callaway_2026-10-31.docx": "7f9f57aa61656e2372ac01986869060ef273cc52"
+      },
+      "final_message": "a1ade73760cbc0341766240f958512772182c6ca",
+      "deleted": [],
+      "skipped": []
+    },
+    "footing-settlement-verification": {
+      "run": "bridge-p2-footing-settlement-verification-20270102-091207",
+      "trial": "footing-settlement-verification__UTRbHPg",
+      "ended": "ok",
+      "reward": 0.306452,
+      "tree": "a627681dfd36d53a32e51c3d2174c31cc81d96abe4333fd592e2e036f90f23e0",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/Thelbridge_Verification_Memo_Item051_BlockC.docx": "d6bf0f976e0b335f0279bed585f0dd6d2c59fb92"
+      },
+      "final_message": "88a3e26a2de1aa87f859c31f237bc872e8b0259d",
       "deleted": [],
       "skipped": []
     }
